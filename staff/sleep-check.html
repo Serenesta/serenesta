@@ -148,6 +148,13 @@ textarea{min-height:70px;resize:vertical}
 
 <div class="wrap">
 
+  <div class="card no-print" id="line-note" style="display:none;border:2px solid #c0392b">
+    <p style="margin:0 0 10px;font-weight:700;color:#c0392b">LINEの中では印刷・PDF保存ができません。</p>
+    <p style="margin:0 0 12px">下のボタンからSafari（Chrome）で開き直してから入力してください。</p>
+    <a class="btn wide" style="display:block;text-align:center;text-decoration:none" href="https://serenesta.jp/staff/sleep-check.html?openExternalBrowser=1">Safari（Chrome）で開く</a>
+  </div>
+  <script>if(/Line\//i.test(navigator.userAgent)){document.getElementById("line-note").style.display="block";}</script>
+
   <div class="card">
     <h2>基本情報</h2>
     <div class="grid">
