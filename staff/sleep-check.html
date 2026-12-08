@@ -149,12 +149,12 @@ textarea{min-height:70px;resize:vertical}
 <div class="wrap">
 
   <div class="card no-print" id="line-note" style="display:none;border:2px solid #c0392b">
-    <p style="margin:0 0 10px;font-weight:700;color:#c0392b">LINEの中では印刷・PDF保存ができません。</p>
-    <p style="margin:0 0 12px">下のボタンからSafari（Chrome）で開き直してから入力してください。</p>
+    <p style="margin:0 0 10px;font-weight:700;color:#c0392b">印刷・PDF保存は、Safari（Chrome）で開いてください。</p>
+    <p style="margin:0 0 12px">LINEの中やホーム画面のアイコンから開いた画面では、印刷・PDF保存ができません。下のボタンからSafari（Chrome）で開き直してから入力してください。</p>
     <a class="btn wide" id="line-open" style="display:block;text-align:center;text-decoration:none" href="https://serenesta.jp/staff/sleep-check.html?openExternalBrowser=1">Safari（Chrome）で開く</a>
-    <p style="margin:12px 0 0;font-size:13px">ボタンで開かないときは、画面の右上（または右下）のメニューから「ブラウザで開く」（Safariで開く）を選んでください。</p>
+    <p style="margin:12px 0 0;font-size:13px">すでにSafari（Chrome）で開いているときは、そのまま入力できます。ボタンで開かないときは、画面のメニューから「ブラウザで開く」（Safariで開く）を選んでください。</p>
   </div>
-  <script>if(/Line\//i.test(navigator.userAgent)){document.getElementById("line-note").style.display="block";document.getElementById("line-open").addEventListener("click",function(ev){var u="serenesta.jp/staff/sleep-check.html";var ua=navigator.userAgent;if(/iPhone|iPad|iPod/i.test(ua)){ev.preventDefault();location.href="x-safari-https://"+u;}else if(/Android/i.test(ua)){ev.preventDefault();location.href="intent://"+u+"#Intent;scheme=https;package=com.android.chrome;end";}});}</script>
+  <script>(function(){var ua=navigator.userAgent;var ios=/iPhone|iPad|iPod/i.test(ua);var and=/Android/i.test(ua);var line=/Line\//i.test(ua);if(!(ios||and||line))return;var u="serenesta.jp/staff/sleep-check.html";var b=document.getElementById("line-open");if(ios){b.href="x-safari-https://"+u;}else if(and){b.href="intent://"+u+"#Intent;scheme=https;package=com.android.chrome;end";}document.getElementById("line-note").style.display="block";})();</script>
 
   <div class="card">
     <h2>基本情報</h2>
