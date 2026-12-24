@@ -61,6 +61,8 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid #9CC3D8;outlin
 .flag:empty{display:none}
 .tag{font-size:11px;font-weight:700;color:var(--sub);background:#E6ECF0;padding:3px 8px;border-radius:999px;white-space:nowrap;align-self:center}
 .sumt{font-size:14px;white-space:pre-line;word-break:break-word}
+.pill.w{color:var(--warnink);background:var(--warnbg)}
+a.btn{text-decoration:none}
 .pill{font-size:12px;font-weight:700;color:var(--okink);background:var(--okbg);padding:4px 10px;border-radius:999px;white-space:nowrap}
 </style>
 </head>
@@ -73,7 +75,8 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid #9CC3D8;outlin
 <script>
 (function(){
 'use strict';
-var VER = '12/24-5';
+var VER = '12/24-6';
+var HQ = false, HQV = {}, hqAct = null, hqStart = null;
 var API = window.SR_API || 'https://script.google.com/macros/s/AKfycbz_yQ2DOHFaxs_zfRAbpHLB5tP5gRtVBKsN1tZ-X4-Dfc11mMTCqlC3S4UK5RCEN78MNw/exec';
 var KEY = new URLSearchParams(location.search).get('k') || '';
 var LSKEY = 'srt_pending_' + KEY.slice(0, 8);
@@ -109,6 +112,7 @@ var tmr = null, flushing = false;
 function setStatus(t, warn){ var e = $('st'); if (e) { e.textContent = t; e.className = 'status' + (warn ? ' warn' : ''); } S.status = [t, warn]; }
 function dirty(){
   var d = S.d; if (!d) return;
+  if (HQ) { S.hqDirty = true; return; }
   d.rev = (d.rev || 0) + 1;
   var m = pend(); m[d.id] = { draft: d, at: Date.now() }; pendSave(m);
   setStatus('保存しています…');
@@ -128,8 +132,9 @@ function flush(){
         if (r.ok) {
           var cur = pend();
           if (cur[id] && cur[id].draft.rev === rev) { delete cur[id]; pendSave(cur); }
-          if (r.stale) S.msg = 'ほかの端末で、より新しい内容が保存されています。一覧から開き直してください。';
+          if (r.stale) { S.msg = '本部またはほかの端末で、より新しい内容が保存されています。一覧から開き直してください。'; if (S.view === 'edit') alertBox(S.msg); }
         } else if (r.code === 'auth') { failed = true; S.token = null; sessionStorage.removeItem('srt_t'); S.view = 'login'; S.msg = '時間がたったため、もう一度暗証番号を入れてください。入力した内容は残っています。'; render(); }
+        else if (r.code === 'closed') { var c2 = pend(); delete c2[id]; pendSave(c2); S.msg = 'このレポートは本部の確認が済んだため、書き直した内容は保存されませんでした。'; if (S.view === 'edit') alertBox(S.msg); }
         else if (r.code === 'toolong') { failed = true; setStatus('文が長すぎて保存できません。本部へご連絡ください。', true); }
         else { failed = true; setStatus('保存できませんでした。もう一度試します。', true); }
       });
@@ -142,7 +147,7 @@ function flush(){
   }).finally(function(){ flushing = false; if (Object.keys(pend()).length && !failed) { clearTimeout(tmr); tmr = setTimeout(flush, 4000); } });
 }
 window.addEventListener('online', function(){ flush(); });
-document.addEventListener('visibilitychange', function(){ if (document.hidden) { clearTimeout(tmr); flush(); } else checkVer(); });
+document.addEventListener('visibilitychange', function(){ if (HQ) return; if (document.hidden) { clearTimeout(tmr); flush(); } else checkVer(); });
 setInterval(function(){ if (Object.keys(pend()).length) flush(); }, 20000);
 
 /* ---------- 画面 ---------- */
@@ -177,7 +182,7 @@ function kidTabs(){ var d = S.d; if (d.children.length < 2) return ''; return '<
 
 function render(){
   var keepY = window.scrollY;
-  if (S.view === 'login') vLogin(); else if (S.view === 'home') vHome(); else vEdit();
+  if (HQ && HQV[S.view]) HQV[S.view](); else if (S.view === 'login') vLogin(); else if (S.view === 'home') vHome(); else vEdit();
   var mn = $('mn'), v = document.createElement('div'); v.className = 'note center'; v.id = 'ver'; v.textContent = '画面の版：' + VER; mn.appendChild(v);
   if (S.newVer) showNew();
   if (S.keep) { window.scrollTo(0, keepY); S.keep = false; } else window.scrollTo(0, 0);
@@ -213,6 +218,9 @@ function vHome(){
   var h = '';
   if (S.msg) { h += notice('お知らせ', S.msg); S.msg = ''; }
   var pm = pend(), loc = Object.keys(pm);
+  S.reports.filter(function(r){ return r.state === '書き直しのお願い'; }).forEach(function(r){
+    h += '<div class="notice warn"><b>本部から書き直しのお願いがあります</b><div><b style="color:inherit;display:inline">'+esc(dateJ(r.date))+'　'+esc(r.children)+'</b></div>'+esc(r.req)+'<div class="note" style="margin-top:6px">直して、もう一度提出すると本部に届きます。最初から書き直す必要はありません。'+(r.redo ? '\n書き直した内容は、まだ本部に届いていません。' : '')+'</div><div class="row2" style="margin-top:8px">'+btn(r.redo ? '書き直しを続ける' : '書き直す', 'open:'+r.id, true)+'</div></div>';
+  });
   h += '<div class="lab">下書き（自動で保存されています）</div>';
   var seen = {}, list = [];
   var repIds = {}; S.reports.forEach(function(r){ repIds[r.id] = 1; });
@@ -226,6 +234,17 @@ function vHome(){
   h += '<div class="lab">提出したレポート</div>';
   if (!S.reports.length) h += '<div class="card"><div>提出したレポートは、まだありません。</div></div>';
   S.reports.forEach(function(r){
+    if (r.state === '承認済み') {
+      var P = S.pdf && S.pdf.id === r.id ? S.pdf : null, x = '';
+      if (P) { x = '<a class="btn p" href="'+P.url+'" target="_blank" rel="noopener">PDFを開く</a>'; if (P.share) x += btn('共有する（LINEなど）', 'share', false); }
+      else x = btn(S.pdfBusy === r.id ? '用意しています…' : 'PDFを用意する', 'pdf:'+r.id, false, S.pdfBusy === r.id);
+      h += '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>'+esc(dateJ(r.date))+'　'+esc(r.children)+'</b><span class="pill">承認済み・PDFあり</span></div><div class="note">'+esc(r.no)+'　本部の確認が済みました。PDFを開いて、保護者様へお送りください。\n'+esc(r.pdfName)+(P ? '\n「PDFを開く」で中身を確かめてから、「共有する」でLINEを選ぶと送れます。' : '')+'</div><div class="row2">'+x+'</div></div>';
+      return;
+    }
+    if (r.state === '書き直しのお願い') {
+      h += '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>'+esc(dateJ(r.date))+'　'+esc(r.children)+'</b><span class="pill w">書き直しのお願い</span></div><div class="note">'+esc(r.no)+'　本部からのお願いは、この画面のいちばん上に出ています。</div><div class="row2">'+btn(r.redo ? '書き直しを続ける' : '書き直す', 'open:'+r.id, false)+'</div></div>';
+      return;
+    }
     h += '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>'+esc(dateJ(r.date))+'　'+esc(r.children)+'</b><span class="pill">'+(r.redo ? '書き直し中' : '本部で確認中')+'</span></div><div class="note">'+esc(r.no)+'　最後の提出 '+esc(dateJ(r.updated.slice(0,10)))+' '+esc(hm(r.updated))+'（'+r.ver+'回目）'+(r.redo ? '\n書き直した内容は、まだ本部に届いていません。もう一度提出すると届きます。' : '\n本部の確認が済むまでは、開いて書き直せます。')+'</div><div class="row2">'+btn(r.redo ? '書き直しを続ける' : '開いて直す', 'open:'+r.id, false)+'</div></div>';
   });
   h += '<div class="note">過去のレポートの一覧と手本は、次の段階で使えるようになります。</div>';
@@ -249,7 +268,8 @@ function recText(r){
 function vEdit(){
   var d = S.d, st = S.step, h = '';
   head({ h1: (st === 0 ? 'はじめに' : st === 6 ? '内容の確認' : STEPS[st]), back: st === 0 ? ['一覧へ', 'home'] : ['前へ', 'prev'], step: Math.min(st, 5) });
-  if (S.errs && S.errs.length && st < 6) h += '<div class="notice warn" role="alert"><b>提出の前に、次の所を入れてください</b>'+S.errs.map(function(e){ return '<div>・'+esc(e)+'</div>'; }).join('')+'</div>';
+  if (S.errs && S.errs.length && st < 6) h += '<div class="notice warn" role="alert"><b>'+(HQ ? '保存' : '提出')+'の前に、次の所を入れてください</b>'+S.errs.map(function(e){ return '<div>・'+esc(e)+'</div>'; }).join('')+'</div>';
+  if (S.req && !HQ) h += notice('本部からのお願い', S.req);
   if (st > 0 && st < 5) h += kidTabs();
   var k = S.kid, kp = 'kids.' + k, K = d.kids[k], C = k ? child(k) : null;
   if (st === 0) {
@@ -305,6 +325,7 @@ function vEdit(){
   }
   if (st === 6) h = confirmHtml();
   $('mn').innerHTML = h;
+  if (HQ) return foot(st < 5 ? [btn('直すのをやめる', 'hqBack', false), btn('次へ', 'next', true)] : st === 5 ? [btn('直すのをやめる', 'hqBack', false), btn('直した内容を確かめる', 'check', true)] : [btn('戻って直す', 'prev', false), btn('この内容で保存する', 'hqSave', true, S.busy)]);
   foot(st < 5 ? [btn('あとで続ける', 'home', false), btn('次へ', 'next', true)] : st === 5 ? [btn('あとで続ける', 'home', false), btn('内容を確かめる', 'check', true)] : [btn('戻って直す', 'prev', false), btn('本部へ提出する', 'submit', true, S.busy)]);
 }
 function syncAuto(K){
@@ -346,12 +367,13 @@ function validate(){
   if (!d.hon.photo) e.push('5 本部へ提出する欄：写真');
   return e;
 }
-function confirmHtml(){
+function confirmHtml(view){
   var d = S.d, h = '', hh = hours(), fl = flagItems();
-  h += notice('提出の前に、読み返してください', '保護者様にお届けする前に、本部が確認します。直したい所があれば「戻って直す」で戻れます。', 'ok');
-  if (fl.length) h += '<div class="notice warn"><b>言い方を確かめてほしい所が、' + fl.length + ' か所あります</b>下線の言葉は、原因を決めつける言い方（〜が原因・〜のせい）や、指示の言い方（〜すべき）です。保護者様が、見られたことから自分で判断できるように、避けています。\n直すときは、下の「この欄を直す」を押してください。このまま提出することもできます。' + fl.map(function(f){ return '<div class="card" style="margin-top:10px"><div class="lab">' + esc(f.label) + '</div><div class="flag" style="background:none;border:0;padding:0;font-size:14px">' + esc(f.pre) + '<u>' + esc(f.w) + '</u>' + esc(f.post) + '</div><div class="row2">' + '<button class="btn" data-a="goto:' + f.step + ':' + (f.kid || '') + '">この欄を直す</button></div></div>'; }).join('') + '</div>';
+  if (HQ && !view) h += notice('保存の前に、読み返してください', '保存すると、この内容がお届けする文になります。シッターが提出したときの文は、別に残ります。', 'ok') + '<div class="f"><label class="lab" for="hqmemo">本部のひとこと（どこを、なぜ直したか）</label><textarea id="hqmemo" rows="3">'+esc(S.hqMemo || '')+'</textarea><div class="note">直した理由が伝わると、シッターが次のレポートに生かせます。シッターが見られるようになるのは、次の段階（自分のレポートを見る画面）からです。</div></div>';
+  else if (!HQ) h += notice('提出の前に、読み返してください', '保護者様にお届けする前に、本部が確認します。直したい所があれば「戻って直す」で戻れます。', 'ok');
+  if (fl.length) h += '<div class="notice warn"><b>言い方を確かめてほしい所が、' + fl.length + ' か所あります</b>下線の言葉は、原因を決めつける言い方（〜が原因・〜のせい）や、指示の言い方（〜すべき）です。保護者様が、見られたことから自分で判断できるように、避けています。' + (HQ ? '' : '\n直すときは、下の「この欄を直す」を押してください。このまま提出することもできます。') + fl.map(function(f){ return '<div class="card" style="margin-top:10px"><div class="lab">' + esc(f.label) + '</div><div class="flag" style="background:none;border:0;padding:0;font-size:14px">' + esc(f.pre) + '<u>' + esc(f.w) + '</u>' + esc(f.post) + '</div>' + (HQ && S.hq && S.hq.state === '承認済み' ? '</div>' : '<div class="row2"><button class="btn" data-a="goto:' + f.step + ':' + (f.kid || '') + '">この欄を直す</button></div></div>'); }).join('') + '</div>';
   var top = dateJ(d.date) + '　' + d.start.replace(/^0/, '') + '〜' + d.end.replace(/^0/, '') + '\nお天気：' + d.weather + '\n保育場所：' + d.place;
-  if (S.sitter.kind === '雇用' && hh != null) top += '\n休憩：' + (hh > 6 ? '60分（自動）' + (d.hon.kyukeiNG ? '　「取れませんでした」を本部に知らせます' : '') : '0分（自動）');
+  if (S.sitter.kind === '雇用' && hh != null && !HQ) top += '\n休憩：' + (hh > 6 ? '60分（自動）' + (d.hon.kyukeiNG ? '　「取れませんでした」を本部に知らせます' : '') : '0分（自動）');
   h += '<div class="card"><div class="lab">はじめに</div><div class="sumt">' + esc(top) + '</div></div>';
   d.children.forEach(function(id){
     var K = d.kids[id], C = child(id), x;
@@ -407,6 +429,7 @@ function goHome(){
 function openDraft(d){ S.d = d; S.view = 'edit'; S.step = 0; S.rf = null; S.errs = null; d.children.forEach(ensureKid); S.kid = d.children[0] || null; setStatus(''); render(); }
 function act(a, v, el){
   var d = S.d, K = d && S.kid ? d.kids[S.kid] : null, m;
+  if (HQ && hqAct(a, v, el)) return;
   if (a === 'login') {
     var pin = $('pin').value; if (!/^\d{4}$/.test(pin)) { S.msg = '数字4桁を入れてください。'; return render(); }
     S.busy = true; render();
@@ -418,8 +441,22 @@ function act(a, v, el){
     }).catch(function(){ S.busy = false; S.msg = '電波がつながりませんでした。もう一度お試しください。'; render(); });
   }
   if (a === 'reload') return goNew();
-  if (a === 'new') return openDraft(newDraft());
+  if (a === 'new') { S.req = ''; return openDraft(newDraft()); }
+  if ((m = /^pdf:(.+)$/.exec(a))) {
+    S.pdfBusy = m[1]; S.keep = true; render();
+    return api({ action: 'pdf', token: S.token, id: m[1] }).then(function(r){
+      S.pdfBusy = null;
+      if (!r.ok) { S.msg = r.code === 'auth' ? '時間がたったため、もう一度暗証番号を入れてください。' : 'PDFを用意できませんでした。もう一度お試しください。'; if (r.code === 'auth') { S.token = null; S.view = 'login'; } return render(); }
+      var bin = atob(r.b64), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      var file = null; try { file = new File([u8], r.name, { type: 'application/pdf' }); } catch(e){}
+      if (S.pdf && S.pdf.url) { try { URL.revokeObjectURL(S.pdf.url); } catch(e){} }
+      S.pdf = { id: m[1], name: r.name, url: URL.createObjectURL(file || new Blob([u8], { type: 'application/pdf' })), file: file, share: !!(file && navigator.canShare && navigator.canShare({ files: [file] })) };
+      S.keep = true; render();
+    }).catch(function(){ S.pdfBusy = null; S.msg = '電波がつながらず、PDFを用意できませんでした。'; render(); });
+  }
+  if (a === 'share') { if (S.pdf && S.pdf.file) { try { navigator.share({ files: [S.pdf.file], title: S.pdf.name }).catch(function(){}); } catch(e){} } return; }
   if ((m = /^open:(.+)$/.exec(a))) {
+    var rr = S.reports.filter(function(x){ return x.id === m[1]; })[0]; S.req = rr && rr.state === '書き直しのお願い' ? rr.req : '';
     var pm = pend(); if (pm[m[1]]) return openDraft(pm[m[1]].draft);
     return api({ action: 'get', token: S.token, id: m[1] }).then(function(r){ if (r.ok) openDraft(r.draft); else { S.msg = '下書きを開けませんでした。'; goHome(); } }).catch(function(){ S.msg = '電波がないため、開けませんでした。'; render(); });
   }
@@ -491,10 +528,13 @@ document.addEventListener('input', function(ev){
 });
 
 /* ---------- はじめ ---------- */
+
+if (HQ) hqStart(); else {
 purgeOld();
 checkVer();
 var saved = null; try { saved = sessionStorage.getItem('srt_t'); } catch(e){}
 if (KEY && saved) { S.token = saved; goHome(); } else render();
+}
 })();
 </script>
 </body>
