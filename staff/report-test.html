@@ -75,8 +75,8 @@ a.btn{text-decoration:none}
 <script>
 (function(){
 'use strict';
-var VER = '12/24-6';
-var HQ = false, HQV = {}, hqAct = null, hqStart = null;
+var VER = '12/24-7';
+var HQ = false, HQV = {}, hqAct = null, hqStart = null, hqTehonConfirm = null, V2 = {};
 var API = window.SR_API || 'https://script.google.com/macros/s/AKfycbz_yQ2DOHFaxs_zfRAbpHLB5tP5gRtVBKsN1tZ-X4-Dfc11mMTCqlC3S4UK5RCEN78MNw/exec';
 var KEY = new URLSearchParams(location.search).get('k') || '';
 var LSKEY = 'srt_pending_' + KEY.slice(0, 8);
@@ -97,7 +97,7 @@ function dateJ(s){ if(!s) return '日付未入力'; var p = s.split('-'), dt = n
 function hm(iso){ var t = new Date(iso); return isNaN(t) ? '' : pad(t.getHours())+':'+pad(t.getMinutes()); }
 function getP(o, path){ return path.split('.').reduce(function(a,k){ return a == null ? a : a[k]; }, o); }
 function setP(o, path, v){ var ks = path.split('.'), last = ks.pop(); ks.reduce(function(a,k){ return a[k]; }, o)[last] = v; }
-function child(id){ return S.children.filter(function(c){ return c.id === id; })[0]; }
+function child(id){ if (S.nameOv && S.nameOv[id]) return S.nameOv[id]; return S.children.filter(function(c){ return c.id === id; })[0]; }
 
 /* ---------- 通信と一時保存 ---------- */
 function api(p){
@@ -182,7 +182,7 @@ function kidTabs(){ var d = S.d; if (d.children.length < 2) return ''; return '<
 
 function render(){
   var keepY = window.scrollY;
-  if (HQ && HQV[S.view]) HQV[S.view](); else if (S.view === 'login') vLogin(); else if (S.view === 'home') vHome(); else vEdit();
+  if (HQ && HQV[S.view]) HQV[S.view](); else if (S.view === 'login') vLogin(); else if (S.view === 'home') vHome(); else if (V2[S.view]) V2[S.view](); else vEdit();
   var mn = $('mn'), v = document.createElement('div'); v.className = 'note center'; v.id = 'ver'; v.textContent = '画面の版：' + VER; mn.appendChild(v);
   if (S.newVer) showNew();
   if (S.keep) { window.scrollTo(0, keepY); S.keep = false; } else window.scrollTo(0, 0);
@@ -247,7 +247,7 @@ function vHome(){
     }
     h += '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>'+esc(dateJ(r.date))+'　'+esc(r.children)+'</b><span class="pill">'+(r.redo ? '書き直し中' : '本部で確認中')+'</span></div><div class="note">'+esc(r.no)+'　最後の提出 '+esc(dateJ(r.updated.slice(0,10)))+' '+esc(hm(r.updated))+'（'+r.ver+'回目）'+(r.redo ? '\n書き直した内容は、まだ本部に届いていません。もう一度提出すると届きます。' : '\n本部の確認が済むまでは、開いて書き直せます。')+'</div><div class="row2">'+btn(r.redo ? '書き直しを続ける' : '開いて直す', 'open:'+r.id, false)+'</div></div>';
   });
-  h += '<div class="note">過去のレポートの一覧と手本は、次の段階で使えるようになります。</div>';
+  h += '<div class="lab">見返す・手本を見る</div><div class="card"><div class="note" style="margin-top:0">「これまでの姿」を書くときに、前に出したレポートを見返せます。本部が直した所と、その理由も見られます。\n手本は、本部が選んだレポートです。お子様のお名前などは伏せてあります。</div><div class="row2">'+btn('これまでのレポート', 'hist', false)+btn('手本を見る', 'tehon', false)+'</div></div>';
   $('mn').innerHTML = h;
   foot([btn('新しいレポートを書く', 'new', true)]);
 }
@@ -325,7 +325,7 @@ function vEdit(){
   }
   if (st === 6) h = confirmHtml();
   $('mn').innerHTML = h;
-  if (HQ) return foot(st < 5 ? [btn('直すのをやめる', 'hqBack', false), btn('次へ', 'next', true)] : st === 5 ? [btn('直すのをやめる', 'hqBack', false), btn('直した内容を確かめる', 'check', true)] : [btn('戻って直す', 'prev', false), btn('この内容で保存する', 'hqSave', true, S.busy)]);
+  if (HQ) return foot(st < 5 ? [btn('直すのをやめる', 'hqBack', false), btn('次へ', 'next', true)] : st === 5 ? [btn('直すのをやめる', 'hqBack', false), btn('直した内容を確かめる', 'check', true)] : [btn('戻って直す', 'prev', false), S.tehonMode ? btn('手本として公開する', 'hqTehonSave', true, S.busy) : btn('この内容で保存する', 'hqSave', true, S.busy)]);
   foot(st < 5 ? [btn('あとで続ける', 'home', false), btn('次へ', 'next', true)] : st === 5 ? [btn('あとで続ける', 'home', false), btn('内容を確かめる', 'check', true)] : [btn('戻って直す', 'prev', false), btn('本部へ提出する', 'submit', true, S.busy)]);
 }
 function syncAuto(K){
@@ -369,9 +369,10 @@ function validate(){
 }
 function confirmHtml(view){
   var d = S.d, h = '', hh = hours(), fl = flagItems();
-  if (HQ && !view) h += notice('保存の前に、読み返してください', '保存すると、この内容がお届けする文になります。シッターが提出したときの文は、別に残ります。', 'ok') + '<div class="f"><label class="lab" for="hqmemo">本部のひとこと（どこを、なぜ直したか）</label><textarea id="hqmemo" rows="3">'+esc(S.hqMemo || '')+'</textarea><div class="note">直した理由が伝わると、シッターが次のレポートに生かせます。シッターが見られるようになるのは、次の段階（自分のレポートを見る画面）からです。</div></div>';
-  else if (!HQ) h += notice('提出の前に、読み返してください', '保護者様にお届けする前に、本部が確認します。直したい所があれば「戻って直す」で戻れます。', 'ok');
-  if (fl.length) h += '<div class="notice warn"><b>言い方を確かめてほしい所が、' + fl.length + ' か所あります</b>下線の言葉は、原因を決めつける言い方（〜が原因・〜のせい）や、指示の言い方（〜すべき）です。保護者様が、見られたことから自分で判断できるように、避けています。' + (HQ ? '' : '\n直すときは、下の「この欄を直す」を押してください。このまま提出することもできます。') + fl.map(function(f){ return '<div class="card" style="margin-top:10px"><div class="lab">' + esc(f.label) + '</div><div class="flag" style="background:none;border:0;padding:0;font-size:14px">' + esc(f.pre) + '<u>' + esc(f.w) + '</u>' + esc(f.post) + '</div>' + (HQ && S.hq && S.hq.state === '承認済み' ? '</div>' : '<div class="row2"><button class="btn" data-a="goto:' + f.step + ':' + (f.kid || '') + '">この欄を直す</button></div></div>'); }).join('') + '</div>';
+  if (HQ && !view && S.tehonMode) h += hqTehonConfirm();
+  else if (HQ && !view) h += notice('保存の前に、読み返してください', '保存すると、この内容がお届けする文になります。シッターが提出したときの文は、別に残ります。', 'ok') + '<div class="f"><label class="lab" for="hqmemo">本部のひとこと（どこを、なぜ直したか）</label><textarea id="hqmemo" rows="3">'+esc(S.hqMemo || '')+'</textarea><div class="note">直した理由が伝わると、シッターが次のレポートに生かせます。シッターが見られるようになるのは、次の段階（自分のレポートを見る画面）からです。</div></div>';
+  else if (!HQ && !view) h += notice('提出の前に、読み返してください', '保護者様にお届けする前に、本部が確認します。直したい所があれば「戻って直す」で戻れます。', 'ok');
+  if (fl.length && view !== 'read') h += '<div class="notice warn"><b>言い方を確かめてほしい所が、' + fl.length + ' か所あります</b>下線の言葉は、原因を決めつける言い方（〜が原因・〜のせい）や、指示の言い方（〜すべき）です。保護者様が、見られたことから自分で判断できるように、避けています。' + (HQ ? '' : '\n直すときは、下の「この欄を直す」を押してください。このまま提出することもできます。') + fl.map(function(f){ return '<div class="card" style="margin-top:10px"><div class="lab">' + esc(f.label) + '</div><div class="flag" style="background:none;border:0;padding:0;font-size:14px">' + esc(f.pre) + '<u>' + esc(f.w) + '</u>' + esc(f.post) + '</div>' + (HQ && S.hq && S.hq.state === '承認済み' ? '</div>' : '<div class="row2"><button class="btn" data-a="goto:' + f.step + ':' + (f.kid || '') + '">この欄を直す</button></div></div>'); }).join('') + '</div>';
   var top = dateJ(d.date) + '　' + d.start.replace(/^0/, '') + '〜' + d.end.replace(/^0/, '') + '\nお天気：' + d.weather + '\n保育場所：' + d.place;
   if (S.sitter.kind === '雇用' && hh != null && !HQ) top += '\n休憩：' + (hh > 6 ? '60分（自動）' + (d.hon.kyukeiNG ? '　「取れませんでした」を本部に知らせます' : '') : '0分（自動）');
   h += '<div class="card"><div class="lab">はじめに</div><div class="sumt">' + esc(top) + '</div></div>';
@@ -388,6 +389,7 @@ function confirmHtml(view){
   if (r.yd && r.ys && r.ye) L.push(yoyakuText());
   if (String(r.sonota).trim()) L.push(r.sonota);
   h += '<div class="card"><div class="lab">5 ご家庭へのご連絡</div><div class="sumt">' + esc(L.join('\n') || '（なし）') + '</div><div class="lab">本部へ提出する欄</div><div class="sumt">' + esc('代替訪問：' + d.hon.daitai + '\n利用駅：' + d.hon.iki + '／' + d.hon.kaeri + '\n写真：' + d.hon.photo + (String(d.hon.moushi).trim() ? '\n申し送り：' + d.hon.moushi : '') + (String(d.hon.hogosha).trim() ? '\n保護者様から：' + d.hon.hogosha : '')) + '</div></div>';
+  if (S.tehonMode || S.noHon) h = h.replace(/<div class="lab">本部へ提出する欄<\/div><div class="sumt">[\s\S]*?<\/div>/, '');
   return h;
 }
 function kyukeiHtml(){
@@ -418,7 +420,98 @@ function recForm(){
 }
 
 /* ---------- 操作 ---------- */
+
+/* ---------- 段階4：これまでのレポート・手本（見るだけの画面） ---------- */
+function allText(o, out){ out = out || []; if (typeof o === 'string') out.push(o); else if (o && typeof o === 'object') Object.keys(o).forEach(function(k){ if (k !== 'id' && k !== 'children') allText(o[k], out); }); return out; }
+function readHtml(noHon){
+  var ks = S.sitter; if (noHon) { S.sitter = { name: '', kind: '' }; S.noHon = true; }
+  var h = confirmHtml('read'); S.sitter = ks; S.noHon = false; return h;
+}
+function tehonHtml(T){
+  var h = '<div class="notice ok"><b>この手本で見てほしい所</b>' + esc(T.point) + '</div>';
+  h += '<div class="note">お子様のお名前は「Aちゃん」などに置き換え、保育園の名前、最寄り駅やご自宅の近くが分かる店の名前は伏せてあります。ご家庭を守るためです。\n手本は、書き方の例です。文をそのまま写すのではなく、ご自分が見たことを、ご自分の言葉で書いてください。</div>';
+  return h + readHtml(true);
+}
+function stPill(st){ return st === '承認済み' ? '<span class="pill">承認済み</span>' : st === '取り込み' ? '<span class="pill">承認済み（フォームで提出）</span>' : st === '書き直しのお願い' ? '<span class="pill w">書き直しのお願い</span>' : '<span class="pill w">本部で確認中</span>'; }
+function loadHist(){ S.view = 'hist'; S.hist = null; S.d = null; render(); return api({ action: 'history', token: S.token }).then(function(r){ if (!r.ok) { S.msg = '一覧を開けませんでした。もう一度お試しください。'; return goHome(); } S.hist = r.reports; render(); }).catch(function(){ S.msg = '電波がないため、一覧を開けませんでした。'; goHome(); }); }
+function loadTehon(){ S.view = 'tehon'; S.tehonList = null; S.d = null; render(); return api({ action: 'tehon', token: S.token }).then(function(r){ if (!r.ok) { S.msg = '手本を開けませんでした。もう一度お試しください。'; return goHome(); } S.tehonList = r.list; render(); }).catch(function(){ S.msg = '電波がないため、手本を開けませんでした。'; goHome(); }); }
+V2.hist = function(){
+  head({ h1: 'これまでのレポート', back: ['ホームへ', 'home'], status: false }); foot(null);
+  var h = '';
+  if (S.msg) { h += notice('お知らせ', S.msg); S.msg = ''; }
+  if (!S.hist) { $('mn').innerHTML = h + '<div class="note">読み込んでいます…</div>'; return; }
+  h += '<div class="note">ご自分が出したレポートです。今、担当しているお子様の分だけ出ます。見るだけの画面で、ここからは直せません。</div>';
+  if (S.children.length > 1) h += '<div class="lab">お子様でしぼる</div><div class="chips">' + [{ id: '', name: 'すべて' }].concat(S.children).map(function(c){ return '<button class="chip' + ((S.histKid || '') === c.id ? ' on' : '') + '" data-a="histKid" data-v="' + esc(c.id) + '">' + esc(c.name) + '</button>'; }).join('') + '</div>';
+  var L = S.hist.filter(function(r){ return !S.histKid || r.kids.indexOf(S.histKid) >= 0; });
+  if (!L.length) h += '<div class="card"><div>レポートは、まだありません。</div></div>';
+  L.forEach(function(r){
+    h += '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + esc(dateJ(r.date)) + '　' + esc(r.children) + '</b>' + stPill(r.state) + '</div><div class="note">' + esc(r.no + (r.edited ? '　本部が直した所があります' : '')) + '</div><div class="row2">' + btn('見る', 'histOpen:' + r.id, false) + '</div></div>';
+  });
+  $('mn').innerHTML = h;
+};
+V2.histRep = function(){
+  var R = S.hrep, h = '';
+  head({ h1: 'レポートを見る', back: ['一覧へ', 'histBack'], status: false }); foot(null);
+  if (S.msg) { h += notice('お知らせ', S.msg); S.msg = ''; }
+  h += '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + esc(dateJ(R.date)) + '　' + esc(R.children) + '</b>' + stPill(R.state) + '</div><div class="note">' + esc(R.no + '（' + R.form + '）' + (R.state === '取り込み' ? '\n切り替えの前に、フォームで出したレポートです。' : '\n保護者様へお届けする文です（本部が直した場合は、直したあとの文）。')) + '</div>';
+  if (R.req) h += notice('本部からのお願い（書き直し待ち）', R.req + '\nホームのいちばん上から書き直せます。');
+  if (R.edited) {
+    h += '<div class="notice ok"><b>本部が直した所があります</b>' + esc(R.memo ? '本部のひとこと：' + R.memo : '本部のひとことは、ありません。') + '<div class="note" style="margin-top:6px">直した理由を、次のレポートに生かすためにお見せしています。</div></div>';
+    if (S.hdiff && S.hdiff.length) h += '<div class="card"><div class="lab">直した欄（前 → あと）</div>' + S.hdiff.map(function(x){ return '<div><b>' + esc(x.label) + '</b></div><div class="sumt">' + esc('前：' + (x.before || '（なし）') + '\nあと：' + (x.after || '（なし）')) + '</div>'; }).join('') + '</div>';
+  }
+  if (R.hist && R.hist.length) h += '<div class="card"><div class="lab">これまでの本部からのお願い</div>' + R.hist.map(function(x){ return '<div class="sumt">' + esc(dateJ(String(x.at).slice(0, 10)) + '\n' + x.text) + '</div>'; }).join('') + '</div>';
+  if (R.pdf) {
+    var P = S.pdf && S.pdf.id === R.id ? S.pdf : null, x = '';
+    if (P) { x = '<a class="btn p" href="' + P.url + '" target="_blank" rel="noopener">PDFを開く</a>'; if (P.share) x += btn('共有する（LINEなど）', 'share', false); }
+    else x = btn(S.pdfBusy === R.id ? '用意しています…' : 'PDFを用意する', 'pdf:' + R.id, false, S.pdfBusy === R.id);
+    h += '<div class="card"><div class="lab">保護者様へお届けしたPDF</div><div class="note" style="margin-top:0">' + esc(R.pdfName) + '</div><div class="row2">' + x + '</div></div>';
+  }
+  if (S.hflat) h += '<div class="card">' + S.hflat.map(function(x){ return '<div class="lab">' + esc(x[0]) + '</div><div class="sumt">' + esc(x[1]) + '</div>'; }).join('') + '</div>';
+  else h += readHtml(false);
+  $('mn').innerHTML = h;
+};
+V2.tehon = function(){
+  head({ h1: '手本', back: ['ホームへ', 'home'], status: false }); foot(null);
+  var h = '';
+  if (S.msg) { h += notice('お知らせ', S.msg); S.msg = ''; }
+  if (!S.tehonList) { $('mn').innerHTML = h + '<div class="note">読み込んでいます…</div>'; return; }
+  h += '<div class="note">本部が選んだレポートです。どこを見てほしいかを、本部が書いています。</div>';
+  if (!S.tehonList.length) h += '<div class="card"><div>手本は、まだありません。</div></div>';
+  S.tehonList.forEach(function(t){ h += '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + esc(t.form) + 'の手本</b><span class="pill">' + esc(dateJ(String(t.added).slice(0, 10))) + ' 追加</span></div><div class="sumt">' + esc(t.point) + '</div><div class="row2">' + btn('見る', 'tehonOpen:' + t.id, false) + '</div></div>'; });
+  $('mn').innerHTML = h;
+};
+V2.tehonRep = function(){
+  head({ h1: '手本を見る', back: ['手本の一覧へ', 'tehonBack'], status: false }); foot(null);
+  $('mn').innerHTML = tehonHtml(S.th);
+};
+function act4(a, v){
+  var m;
+  if (a === 'hist') { S.histKid = ''; loadHist(); return true; }
+  if (a === 'histKid') { S.histKid = v || ''; render(); return true; }
+  if (a === 'histBack') { S.d = null; S.nameOv = null; S.view = 'hist'; if (S.hist) render(); else loadHist(); return true; }
+  if ((m = /^histOpen:(.+)$/.exec(a))) {
+    api({ action: 'histGet', token: S.token, id: m[1] }).then(function(r){
+      if (!r.ok) { S.msg = 'レポートを開けませんでした。'; return loadHist(); }
+      S.hrep = r.rep; S.hdiff = r.diffs || []; S.hflat = r.flat || null; S.nameOv = null;
+      if (r.draft) { S.d = r.draft; S.d.children.forEach(ensureKid); S.nameOv = {}; r.children.forEach(function(c){ S.nameOv[c.id] = c; }); } else S.d = null;
+      S.view = 'histRep'; render();
+    }).catch(function(){ S.msg = '電波がないため、開けませんでした。'; render(); });
+    return true;
+  }
+  if (a === 'tehon') { loadTehon(); return true; }
+  if (a === 'tehonBack') { S.d = null; S.nameOv = null; S.view = 'tehon'; if (S.tehonList) render(); else loadTehon(); return true; }
+  if ((m = /^tehonOpen:(.+)$/.exec(a))) {
+    api({ action: 'tehonGet', token: S.token, id: m[1] }).then(function(r){
+      if (!r.ok) { S.msg = '手本を開けませんでした。'; return loadTehon(); }
+      S.th = r.t; S.d = r.draft; S.d.children.forEach(ensureKid); S.nameOv = {}; r.children.forEach(function(c){ S.nameOv[c.id] = c; });
+      S.view = 'tehonRep'; render();
+    }).catch(function(){ S.msg = '電波がないため、開けませんでした。'; render(); });
+    return true;
+  }
+  return false;
+}
 function goHome(){
+  S.nameOv = null;
   clearTimeout(tmr); S.d = null; S.rf = null; S.errs = null; S.view = 'home';
   return flush().then(function(){ return api({ action: 'home', token: S.token }); }).then(function(r){
     if (r.ok) { S.sitter = r.sitter; S.children = r.children; S.drafts = r.drafts; S.reports = r.reports || []; }
@@ -430,6 +523,7 @@ function openDraft(d){ S.d = d; S.view = 'edit'; S.step = 0; S.rf = null; S.errs
 function act(a, v, el){
   var d = S.d, K = d && S.kid ? d.kids[S.kid] : null, m;
   if (HQ && hqAct(a, v, el)) return;
+  if (!HQ && act4(a, v)) return;
   if (a === 'login') {
     var pin = $('pin').value; if (!/^\d{4}$/.test(pin)) { S.msg = '数字4桁を入れてください。'; return render(); }
     S.busy = true; render();
