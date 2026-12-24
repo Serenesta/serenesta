@@ -325,7 +325,7 @@ function vEdit(){
   }
   if (st === 6) h = confirmHtml();
   $('mn').innerHTML = h;
-  if (HQ) return foot(st < 5 ? [btn('直すのをやめる', 'hqBack', false), btn('次へ', 'next', true)] : st === 5 ? [btn('直すのをやめる', 'hqBack', false), btn('直した内容を確かめる', 'check', true)] : [btn('戻って直す', 'prev', false), S.tehonMode ? btn('手本として公開する', 'hqTehonSave', true, S.busy) : btn('この内容で保存する', 'hqSave', true, S.busy)]);
+  if (HQ) return foot(st < 5 ? [btn(S.tehonMode ? '手本にするのをやめる' : '直すのをやめる', 'hqBack', false), btn('次へ', 'next', true)] : st === 5 ? [btn(S.tehonMode ? '手本にするのをやめる' : '直すのをやめる', 'hqBack', false), btn(S.tehonMode ? '公開の前の確かめへ' : '直した内容を確かめる', 'check', true)] : [btn('戻って直す', 'prev', false), S.tehonMode ? btn('手本として公開する', 'hqTehonSave', true, S.busy) : btn('この内容で保存する', 'hqSave', true, S.busy)]);
   foot(st < 5 ? [btn('あとで続ける', 'home', false), btn('次へ', 'next', true)] : st === 5 ? [btn('あとで続ける', 'home', false), btn('内容を確かめる', 'check', true)] : [btn('戻って直す', 'prev', false), btn('本部へ提出する', 'submit', true, S.busy)]);
 }
 function syncAuto(K){
