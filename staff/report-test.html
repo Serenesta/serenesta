@@ -14,39 +14,42 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;font-size:15px;line-height:1.65}
 .wrap{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
-header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px 12px;position:sticky;top:0;z-index:5;display:flex;flex-direction:column;gap:8px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px 8px;position:sticky;top:0;z-index:5;display:flex;flex-direction:column;gap:8px}
 .toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:28px}
 .badge{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.06em}
 .status{font-size:12px;font-weight:700;color:var(--okink);text-align:right}
 .status.warn{color:var(--warnink)}
-h1{margin:0;font-size:20px;font-weight:700}
+h1{margin:0;font-size:18px;font-weight:700}
 .bar{display:flex;gap:6px}.bar i{flex:1;height:6px;border-radius:3px;background:#C9D6DD}.bar i.on{background:var(--pri)}
-main{flex:1;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
-footer{background:#fff;border-top:1px solid var(--line);padding:12px 20px calc(18px + env(safe-area-inset-bottom));display:flex;gap:10px;position:sticky;bottom:0}
+main{flex:1;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+footer{background:#fff;border-top:1px solid var(--line);padding:8px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;position:sticky;bottom:0}
 .lab{font-size:13px;font-weight:700;color:var(--sub)}
 .note{font-size:12px;line-height:1.6;color:var(--sub);white-space:pre-line}
-.intent{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.intent{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.5;display:flex;flex-direction:column;gap:2px}
 .intent b{display:block}
 .intent li{margin-left:1.1em;padding-left:0}
 .intent ul{margin:0;padding:0}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .card.pri{border-color:var(--pri)}
-.notice{border-radius:12px;padding:12px 14px;font-size:13px;white-space:pre-line}
+.notice{border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.55;white-space:pre-line}
 .notice b{display:block}
 .notice.ok{background:var(--okbg);border:1px solid #A9D6BC}.notice.ok b{color:var(--okink)}
 .notice.warn{background:var(--warnbg);border:1px solid var(--warnbd)}.notice.warn b{color:var(--warnink)}
-.f{display:flex;flex-direction:column;gap:6px}
-input[type=text],input[type=date],input[type=time],input[type=number],input[type=password],textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--bd);border-radius:10px;padding:12px 14px;width:100%;min-height:48px}
-textarea{line-height:1.7;border-radius:12px;resize:vertical;min-height:96px}
+.f{display:flex;flex-direction:column;gap:4px}
+input[type=text],input[type=date],input[type=time],input[type=number],input[type=password],textarea,select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--bd);border-radius:10px;padding:8px 12px;width:100%;min-height:44px}
+textarea{line-height:1.6;border-radius:12px;resize:vertical;min-height:80px}
+.mrow{border:1.5px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.mrow.w{border-color:var(--warnbd);background:var(--warnbg)}
+.mrow .note b{color:var(--warnink)}
 input:focus,textarea:focus,button:focus-visible{outline:3px solid #9CC3D8;outline-offset:1px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid var(--bd);background:#fff;color:var(--ink);cursor:pointer}
+.chip{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--bd);background:#fff;color:var(--ink);cursor:pointer}
 .chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
-.btn{font:inherit;display:block;text-align:center;font-size:15px;font-weight:700;padding:14px 8px;border-radius:12px;flex:1 1 0;background:#fff;color:var(--pri);border:1.5px solid var(--pri);cursor:pointer;min-height:50px}
+.btn{font:inherit;display:block;text-align:center;font-size:15px;font-weight:700;padding:9px 8px;border-radius:12px;flex:1 1 0;background:#fff;color:var(--pri);border:1.5px solid var(--pri);cursor:pointer;min-height:44px}
 .btn.p{background:var(--pri);color:#fff}
 .btn:disabled{opacity:.45;cursor:default}
 .link{font:inherit;font-size:14px;font-weight:700;color:var(--pri);background:none;border:0;padding:10px 0;text-align:left;cursor:pointer;text-decoration:underline}
-.rec{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #E6ECF0}
+.rec{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #E6ECF0}
 .rec:last-child{border-bottom:0}
 .rec .t{font-weight:700;width:48px;flex-shrink:0}
 .rec .x{flex:1;white-space:pre-line;word-break:break-word}
@@ -75,7 +78,7 @@ a.btn{text-decoration:none}
 <script>
 (function(){
 'use strict';
-var VER = '12/24-7';
+var VER = '12/25-1';
 var HQ = false, HQV = {}, hqAct = null, hqStart = null, hqTehonConfirm = null, V2 = {};
 var API = window.SR_API || 'https://script.google.com/macros/s/AKfycbz_yQ2DOHFaxs_zfRAbpHLB5tP5gRtVBKsN1tZ-X4-Dfc11mMTCqlC3S4UK5RCEN78MNw/exec';
 var KEY = new URLSearchParams(location.search).get('k') || '';
@@ -265,6 +268,309 @@ function recText(r){
   if (r.memo) x += (r.type === '睡眠' || r.type === '検温' || r.type === 'おむつ替え' || r.type === 'トイレ' ? '\n' : '　') + r.memo;
   return x;
 }
+/*MEMO-BEGIN*/
+/* ---------- メモを貼る・下書きをまるごと貼る（文は変えず、決まりで欄に分けるだけ） ---------- */
+var KATSU = '2 活動の記録（移動・遊び）';
+function hm2(h, m){ return ('0' + (+h)).slice(-2) + ':' + ('0' + (+m)).slice(-2); }
+// 表記だけをそろえる：半角カナ／全角の数字と英字／単位／時刻。言葉は変えない
+function normText(s){
+  s = String(s == null ? '' : s).replace(/\r\n?/g, '\n');
+  s = s.replace(/[\uFF66-\uFF9F]+/g, function(m){ return m.normalize('NFKC'); });
+  s = s.replace(/[\uFF10-\uFF19\uFF21-\uFF3A\uFF41-\uFF5A]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+  s = s.replace(/(\d)\uFF0E(\d)/g, '$1.$2').replace(/\u3396/g, 'ml');
+  s = s.replace(/(\d)\s*(?:ML|mL|Ml)(?![A-Za-z])/g, '$1ml');
+  s = s.replace(/(?:\u00B0|\u309C|\u02DA)\s*C/g, '\u2103');
+  s = s.replace(/((?:3[4-9]|4[0-2])(?:\.\d)?)\s*度(?!目)/g, '$1\u2103');
+  s = s.replace(/(\d{1,2})時(\d{1,2})分/g, function(m, h, mi){ return +h < 25 && +mi < 60 ? (+h) + ':' + ('0' + (+mi)).slice(-2) : m; });
+  s = s.replace(/(\d{1,2})時半/g, function(m, h){ return +h < 25 ? (+h) + ':30' : m; });
+  s = s.replace(/(\d{1,2})時(?!間)/g, function(m, h){ return +h < 25 ? (+h) + ':00' : m; });
+  s = s.replace(/(\d{1,2})[\uFF1A:](\d{2})(?!\d)/g, '$1:$2');
+  s = s.replace(/^([ \u3000]*[・\-]?[ \u3000]*)([01]\d|2[0-3])([0-5]\d)(?=[ \u3000\u3040-\u30FF\u4E00-\u9FFF])/gm, '$1$2:$3');
+  return s;
+}
+var TM = '(\\d{1,2}):(\\d{2})', RNG = '[〜~\\-－–ー]';
+function splitTime(line){
+  var s = line.replace(/^[ \u3000]*[・\-*＊][ \u3000]*/, '').trim(), m;
+  if ((m = new RegExp('^' + TM + '\\s*' + RNG + '\\s*' + TM + '\\s*').exec(s))) return { time: hm2(m[1], m[2]), end: hm2(m[3], m[4]), rest: s.slice(m[0].length).trim() };
+  if ((m = new RegExp('^' + RNG + '\\s*' + TM + '\\s*').exec(s))) return { time: '', end: hm2(m[1], m[2]), rest: s.slice(m[0].length).trim() };
+  if ((m = new RegExp('^' + TM + '\\s*').exec(s))) return { time: hm2(m[1], m[2]), end: '', rest: s.slice(m[0].length).trim() };
+  return { time: '', end: '', rest: s };
+}
+var HEADS = [[/^(検温|体温)$/, 'kenon'], [/^(水分・ミルク|水分|ミルク)$/, 'sui'], [/^(お食事・おやつ|食事・水分|お食事|食事|おやつ)$/, 'shoku'], [/^(排泄・おむつ替え|排泄|おむつ替え|おむつ|トイレ)$/, 'hai'], [/^(睡眠|午睡|お昼寝)$/, 'sleep'], [/^(入浴・沐浴|入浴|沐浴|お風呂)$/, 'bath'], [/^(活動の記録|活動|移動)$/, 'katsudo']];
+function headCat(line){ var s = line.replace(/^[ \u3000・\-]*/, '').replace(/[：:\s\u3000]+$/, ''); for (var i = 0; i < HEADS.length; i++) if (HEADS[i][0].test(s)) return HEADS[i][1]; return ''; }
+function wordCat(t){
+  if (/℃|検温|体温/.test(t)) return 'kenon';
+  if (/入眠|午睡|お昼寝|昼寝|睡眠|寝かしつけ|寝ました|寝た|^寝/.test(t)) return 'sleep';
+  if (/おむつ|オムツ|トイレ|排尿|排便|尿|便(?!座|利)|うんち|おしっこ/.test(t)) return 'hai';
+  if (/完食|半分|残し|残り|食べ|昼食|夕食|朝食|おやつ|離乳食|ごはん|ご飯|食事|給食|おかわり|お弁当/.test(t)) return 'shoku';
+  if (/ミルク|母乳|授乳|お茶|麦茶|水分|白湯|ジュース|牛乳|\d\s*ml/.test(t)) return 'sui';
+  if (/入浴|お風呂|シャワー|沐浴/.test(t)) return 'bath';
+  return '';
+}
+function catType(cat, form, t){
+  var nyu = form === '乳児用';
+  if (cat === 'kenon') return '検温';
+  if (cat === 'sleep') return '睡眠';
+  if (cat === 'sui') return nyu ? '水分・ミルク' : '食事・水分';
+  if (cat === 'shoku') return nyu ? 'お食事・おやつ' : '食事・水分';
+  if (cat === 'bath') return nyu ? '入浴・沐浴' : '入浴';
+  if (cat === 'hai') return /トイレ|便座/.test(t) ? 'トイレ' : /おむつ|オムツ/.test(t) ? 'おむつ替え' : (nyu ? 'おむつ替え' : 'トイレ');
+  if (cat === 'katsudo') return KATSU;
+  return '';
+}
+// メモの文 → 行ごとの {time, end, type, text, tag}。type が '' の行は、人が欄を選ぶ
+function parseMemo(text, form, head0){
+  var out = [], head = head0 || '', tag = '';
+  normText(text).split('\n').forEach(function(raw){
+    var line = raw.trim(), m; if (!line) return;
+    if ((m = /^【([^】]+)】\s*(.*)$/.exec(line))) { tag = m[1]; line = m[2].trim(); if (!line) return; }
+    var hc = headCat(line); if (hc && !/\d:\d{2}/.test(line)) { head = hc; return; }
+    var t = splitTime(line); if (!t.rest && !t.time && !t.end) return;
+    if (/^(起床|起きました|起きた|目覚め)/.test(t.rest) && t.time) {
+      for (var i = out.length - 1; i >= 0; i--) if (out[i].type === '睡眠' && !out[i].end && out[i].tag === tag) { out[i].end = t.time; return; }
+    }
+    var wc = wordCat(t.rest), cat = head && head !== 'katsudo' ? head : (wc || head);
+    var guess = false; if (!cat && t.time && !head0) { cat = 'katsudo'; guess = true; }
+    out.push({ time: t.time, end: t.end, type: catType(cat, form, t.rest), text: t.rest, tag: tag, guess: guess });
+  });
+  return out;
+}
+function unwrap(s){ return s.replace(/^[（(]\s*/, '').replace(/\s*[）)]$/, '').trim(); }
+// 行 → 記録（今の「押して足す」と同じ形）。読み取れた所だけ項目に入れ、残りは書いた言葉のまま残す
+function buildRec(it){
+  var r = { id: uid(), type: it.type, time: it.time, end: it.end || '', a: '', b: '', c: '', flag: false, memo: '' }, s = it.text.trim(), m;
+  if (it.type === '検温') {
+    s = s.replace(/^(検温|体温)[ \u3000：:]*/, '');
+    if ((m = /(\d{2}(?:\.\d)?)\s*℃?/.exec(s))) { r.a = m[1]; s = (s.slice(0, m.index) + s.slice(m.index + m[0].length)).trim(); }
+    r.memo = unwrap(s);
+  } else if (it.type === '睡眠') {
+    if ((m = /[（(]\s*(\d{1,2}):(\d{2})\s*まで\s*[）)]/.exec(s))) { if (!r.end) r.end = hm2(m[1], m[2]); s = (s.slice(0, m.index) + s.slice(m.index + m[0].length)).trim(); }
+    s = s.replace(/^(入眠|午睡|お昼寝|昼寝|睡眠|寝ました|寝た|寝)[ \u3000：:、]*/, '');
+    r.memo = unwrap(s);
+  } else if (it.type === 'おむつ替え' || it.type === 'トイレ') {
+    s = s.replace(/^(おむつ替え|おむつ交換|オムツ替え|おむつ|オムツ|トイレ)[ \u3000：:]*/, '');
+    var c = unwrap(s).replace(/[ \u3000]/g, '');
+    if (it.type === 'おむつ替え') {
+      if (/^(尿のみ|尿|おしっこ|おしっこのみ)$/.test(c)) r.a = '尿のみ';
+      else if (/^(便あり|便|うんち)$/.test(c)) r.a = '便あり';
+      else if (/^(軟便|普通便|硬い便)$/.test(c)) { r.a = '便あり'; r.b = c; }
+      else r.memo = s;
+    } else {
+      if (/^(排尿|尿のみ|尿|おしっこ)$/.test(c)) r.a = '排尿';
+      else if (/^(排便|便|うんち)$/.test(c)) r.a = '排便';
+      else if (/^(出なかった|出ず|出ませんでした)$/.test(c)) r.a = '出なかった';
+      else r.memo = s;
+    }
+  } else r.memo = s;
+  return r;
+}
+function bareName(n){ return String(n).replace(/[（(][^）)]*[）)]/g, '').trim(); }
+function tagKid(tag, kids){
+  var t = bareName(tag), hit = [];
+  kids.forEach(function(k){ var b = bareName(k.name); if (b === t || (t.length >= 2 && (b.slice(-t.length) === t || t.slice(-b.length) === b))) hit.push(k.id); });
+  return hit.length === 1 ? hit[0] : '';
+}
+// 【お名前】で始まる行ごとに分ける。お名前でない【　】は、文のまま残す
+function byKid(lines, kids){
+  var out = {}, cur = kids.length === 1 ? kids[0].id : '*';
+  lines.forEach(function(l){
+    var m = /^[ \u3000]*【([^】]+)】\s*(.*)$/.exec(l), id = m ? tagKid(m[1], kids) : '';
+    if (id) { cur = id; l = m[2]; }
+    if (!l.trim()) return;
+    (out[cur] = out[cur] || []).push(l);
+  });
+  return out;
+}
+var SEC = /^[ \u3000]*([1-5])[.．、\s]\s*(健康と生活|活動の記録|お子様のご様子|成長の記録と次の関わり|ご家庭へのご連絡)\s*$/;
+var SUB = /^(検温|健康状態・機嫌|水分・ミルク|お食事・おやつ|食事・水分|排泄・おむつ替え|排泄|睡眠チェック|睡眠|入浴・沐浴|入浴|服薬|お引き渡し時の様子|お怪我のご報告)\s*[：:]\s*(.*)$/;
+var SUBCAT = { '検温': 'kenon', '水分・ミルク': 'sui', 'お食事・おやつ': 'shoku', '食事・水分': 'shoku', '排泄・おむつ替え': 'hai', '排泄': 'hai', '睡眠': 'sleep', '入浴・沐浴': 'bath', '入浴': 'bath' };
+// できあがった下書き（見出しが決まった形）→ 各欄。kids: [{id,name,form}]
+function parseDraft(text, kids, shitenList){
+  var R = { top: {}, names: [], kid: {}, ren: { hoikuen: [], sonota: [], yd: '', ys: '', ye: '' }, left: [], warn: [] };
+  var lines = normText(text).split('\n'), sec = 0, i, m, buf = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+  function KD(id){ return R.kid[id] || (R.kid[id] = { kenko: [], hiki: [], items: [], katsudo: [], yousu: [], shiten: '', koremade: [], jikai: [] }); }
+  for (i = 0; i < lines.length; i++) {
+    var l = lines[i], s = l.trim(); if (!s) continue;
+    if ((m = SEC.exec(s))) { sec = +m[1]; continue; }
+    if ((m = /^利用駅[（(]行き[）)]\s*[：:]\s*(.*)$/.exec(s))) { R.top.iki = m[1].trim(); continue; }
+    if ((m = /^利用駅[（(]帰り[）)]\s*[：:]\s*(.*)$/.exec(s))) { R.top.kaeri = m[1].trim(); continue; }
+    if (!sec) {
+      if ((m = /^訪問日時?\s*[：:]\s*(\d{4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})/.exec(s))) R.top.date = m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+      else if ((m = /^(天気|お天気)\s*[：:]\s*(.*)$/.exec(s))) R.top.weather = m[2].trim();
+      else if ((m = /^お名前\s*[：:]\s*(.*)$/.exec(s))) R.names = m[1].split(/[・、,]/).map(function(x){ return x.trim(); }).filter(String);
+      else if ((m = /^保育場所\s*[：:]\s*(.*)$/.exec(s))) R.top.place = m[1].trim();
+      else if ((m = new RegExp('^保育時間\\s*[：:]\\s*' + TM + '\\s*' + RNG + '\\s*' + TM).exec(s))) { R.top.start = hm2(m[1], m[2]); R.top.end = hm2(m[3], m[4]); }
+      else if (/^担当者名?\s*[：:]/.test(s)) {}
+      else R.left.push(s);
+      continue;
+    }
+    buf[sec].push(l);
+  }
+  // 1 健康と生活
+  var cur = '', val = {};
+  buf[1].forEach(function(l){ var m = SUB.exec(l.trim()); if (m) { cur = m[1]; val[cur] = val[cur] || []; if (m[2].trim()) val[cur].push(m[2]); } else if (cur) val[cur].push(l); else R.left.push(l.trim()); });
+  Object.keys(val).forEach(function(h){
+    var g = byKid(val[h], kids);
+    Object.keys(g).forEach(function(id){
+      var txt = g[id].map(function(x){ return x.trim(); });
+      if (id === '*') { if (txt.join('').replace(/なし|測定なし/g, '') && h !== '服薬' && h !== '睡眠チェック') R.left.push(h + '：' + txt.join(' ／ ') + '（どのお子様の分かが分かりません）'); return; }
+      if (h === '健康状態・機嫌') KD(id).kenko = KD(id).kenko.concat(txt);
+      else if (h === 'お引き渡し時の様子') KD(id).hiki = KD(id).hiki.concat(txt);
+      else if (SUBCAT[h]) {
+        var kform = kids.filter(function(k){ return k.id === id; })[0].form;
+        txt.forEach(function(t){
+          t.split(new RegExp('、(?=\\s*(?:\\d{1,2}:\\d{2}|' + RNG + '\\s*\\d))')).forEach(function(p){
+            p = p.trim(); if (!p || /^(なし|測定なし|特になし)$/.test(p)) return;
+            parseMemo(p, kform, SUBCAT[h]).forEach(function(it){ KD(id).items.push(it); });
+          });
+        });
+      } else if (h === 'お怪我のご報告') { if (!/^(なし|特になし)$/.test(txt.join(''))) R.left.push('お怪我のご報告：' + txt.join(' ／ ')); }
+    });
+  });
+  // 2 活動の記録
+  var g2 = byKid(buf[2], kids);
+  Object.keys(g2).forEach(function(id){ if (id === '*') return g2[id].forEach(function(x){ R.left.push('2 活動の記録：' + x.trim()); }); g2[id].forEach(function(x){ var t = splitTime(x); if (t.rest || t.time) KD(id).katsudo.push({ time: t.time, text: t.rest }); }); });
+  // 3 お子様のご様子（「・」で始まる行ごとに1つの場面）
+  var g3 = byKid(buf[3], kids);
+  Object.keys(g3).forEach(function(id){ if (id === '*') return g3[id].forEach(function(x){ R.left.push('3 お子様のご様子：' + x.trim()); }); g3[id].forEach(function(x){ var s = x.trim(), Y = KD(id).yousu; if (/^[・\-]/.test(s) || !Y.length) Y.push(s.replace(/^[・\-][ \u3000]*/, '')); else Y[Y.length - 1] += '\n' + s; }); });
+  // 4 成長の記録と次の関わり
+  var all = kids.map(function(k){ return k.id; }), who = null, shi = '';
+  function tagged(v){ var m = /^【([^】]+)】\s*(.*)$/.exec(v.trim()), id = m ? tagKid(m[1], kids) : ''; return id ? { ids: [id], v: m[2] } : { ids: null, v: v.trim() }; }
+  buf[4].forEach(function(l){
+    var s = l.trim(), m, t;
+    if ((m = /^(今日の育ちの視点|視点)\s*[：:]\s*(.*)$/.exec(s))) { shi = m[2].trim(); }
+    else if ((m = /^これまでの姿\s*[：:]\s*(.*)$/.exec(s))) { t = tagged(m[1]); who = t.ids || all; who.forEach(function(id){ KD(id).koremade.push(t.v); }); }
+    else if ((m = /^次回の関わり\s*[：:]\s*(.*)$/.exec(s))) { t = tagged(m[1]); (t.ids || who || all).forEach(function(id){ KD(id).jikai.push(t.v); }); }
+    else R.left.push('4：' + s);
+  });
+  if (shi) { if (shitenList.indexOf(shi) < 0) R.warn.push('今日の育ちの視点「' + shi + '」は、選べる8つの中にありません。4の欄で選んでください。'); else (who || all).forEach(function(id){ KD(id).shiten = shi; }); }
+  // 5 ご家庭へのご連絡
+  buf[5].forEach(function(l){
+    var s = l.trim().replace(/^[・\-][ \u3000]*/, ''), m;
+    if ((m = /^保育園から\s*[：:]\s*(.*)$/.exec(s))) R.ren.hoikuen.push(m[1].trim());
+    else if ((m = new RegExp('^次回は\\s*(\\d{1,2})\\/(\\d{1,2})[^\\d]*?' + TM + '\\s*' + RNG + '\\s*' + TM).exec(s))) { R.ren.md = [+m[1], +m[2]]; R.ren.ys = hm2(m[3], m[4]); R.ren.ye = hm2(m[5], m[6]); }
+    else R.ren.sonota.push(s);
+  });
+  return R;
+}
+// 【　】のままの所（お子様のお名前の見出しは除く）
+function blanks(d, kids){
+  var out = [];
+  (function w(o, key){
+    if (typeof o === 'string') { if (key === 'id') return; var re = /【([^】]*)】/g, m; while ((m = re.exec(o))) if (!m[1].trim() || !tagKid(m[1], kids)) out.push(m[0]); }
+    else if (Array.isArray(o)) o.forEach(function(x){ w(x, key); });
+    else if (o && typeof o === 'object') Object.keys(o).forEach(function(k){ w(o[k], k); });
+  })(d, '');
+  return out.filter(function(x, i, a){ return a.indexOf(x) === i; });
+}
+/*MEMO-END*/
+
+var XTYPE = { '水分・ミルク': '食事・水分', 'お食事・おやつ': '食事・水分', '入浴・沐浴': '入浴', '入浴': '入浴・沐浴' };
+function memoCard(C){
+  var M = S.memo || {}, d = S.d, h = '<div class="card" id="memo"><div class="lab">メモを貼る（紙やスマホのメモを、そのまま）</div>';
+  if (!M.items) {
+    h += '<textarea id="memo_t" rows="4" placeholder="（例）&#10;12:00 ミルク 120ml&#10;12:40 おむつ替え 尿のみ&#10;13:00 入眠（14:10まで）抱っこで&#10;15:00 公園へ">' + esc(M.text || '') + '</textarea>';
+    h += '<div class="note">1行に1つ、「時刻 → 種類 → 内容や量」の順で書きます。アプリが言葉を見て、1の欄（ミルク・食事・排泄・睡眠・検温・入浴）と、2 活動の記録（移動・遊び）に分けます。同じことを2回書かなくてよいようにするためです。\n半角カナ・全角の数字・単位（ml・℃）・時刻の書き方は、アプリがそろえます。言葉は変えません。</div>';
+    return h + '<div class="row2">' + btn('振り分ける', 'memoParse', false) + '</div></div>';
+  }
+  h += '<div class="note" style="margin-top:0">振り分けた結果です。欄と時刻を確かめてから、「記録に入れる」を押してください。色の付いた行は、欄か時刻を確かめる行です。</div>';
+  M.items.forEach(function(it, i){
+    var kform = child(it.kid).form, ops = TYPES[kform].concat([KATSU, '入れない']), needT = !it.time && it.type !== '入れない', w = !it.type || it.guess || needT;
+    h += '<div class="mrow' + (w ? ' w' : '') + '"><div class="row2"><input type="time" aria-label="時刻" style="flex:0 0 112px" data-m="' + i + '.time" value="' + esc(it.time) + '"><select aria-label="入れる欄" data-m="' + i + '.type">' + (it.type ? '' : '<option value="">欄を選ぶ</option>') + ops.map(function(o){ return '<option' + (o === it.type ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></div>';
+    if (d.children.length > 1) h += '<select aria-label="お子様" data-m="' + i + '.kid">' + d.children.map(function(id){ return '<option value="' + id + '"' + (id === it.kid ? ' selected' : '') + '>' + esc(child(id).name) + '</option>'; }).join('') + '</select>';
+    h += '<input type="text" aria-label="内容" data-m="' + i + '.text" value="' + esc(it.text) + '">';
+    var n = [];
+    if (!it.type) n.push('<b>入れる欄を選んでください。</b>言葉からは見分けられませんでした。');
+    if (it.guess) n.push('<b>2 活動の記録に入れます。</b>言葉からは見分けられなかったためです。食事などの場合は、欄を選び直してください。');
+    if (needT) n.push('<b>時刻がありません。</b>左の欄に入れてください。');
+    if (it.end) n.push('起きた時刻：' + esc(it.end));
+    if (n.length) h += '<div class="note">' + n.join('\n') + '</div>';
+    h += '</div>';
+  });
+  return h + '<div class="row2">' + btn('やめる', 'memoCancel', false) + btn('記録に入れる', 'memoCommit', true) + '</div></div>';
+}
+function hasContent(){
+  var d = S.d; if (d.weather || d.place) return true;
+  return d.children.some(function(id){ var K = d.kids[id]; return K && (K.rec.length || K.kenko || K.hiki || K.katsudo.length || K.yousu.some(function(y){ return y.text; }) || K.koremade || K.jikai); });
+}
+function impCard(){
+  var h = '<div class="card" id="imp"><div class="lab">下書きをまるごと貼る（できあがった下書きがあるとき）</div>';
+  if (!S.impOpen) return h + '<div class="note" style="margin-top:0">見出し（1. 健康と生活 〜 5. ご家庭へのご連絡）が付いた下書きを1回貼ると、アプリが見出しを目印にして各欄に分けます。文は変えません。</div><div class="row2">' + btn('貼る欄を開く', 'impOpen', false) + '</div></div>';
+  h += '<textarea id="imp_t" rows="6" placeholder="訪問日時：…&#10;天気：…&#10;お名前：…&#10;保育場所：…&#10;保育時間：…&#10;&#10;1. 健康と生活&#10;…">' + esc(S.impText || '') + '</textarea>';
+  h += '<div class="note">お名前は、登録と同じ書き方で書きます（どのお子様の分かを、アプリが見分けるためです）。【　】のままの所は、あとで書くまで提出を止めます。' + (hasContent() ? '\nすでに入力した内容は、貼った下書きの内容に置き換わります。' : '') + '</div>';
+  return h + '<div class="row2">' + btn('閉じる', 'impOpen', false) + btn('欄に分ける', 'impRun', true) + '</div></div>';
+}
+function impResHtml(){
+  var r = S.impRes, h = notice('下書きを欄に分けました', r.ok.join('\n') + '\n各欄を開いて、正しく入っているかを確かめてください。', 'ok');
+  if (r.todo.length) h += '<div class="notice warn"><b>提出の前に、直す所があります</b>' + r.todo.map(function(x){ return '<div>・' + esc(x) + '</div>'; }).join('') + '</div>';
+  if (r.left.length) h += '<div class="notice warn"><b>分けられなかった行（' + r.left.length + '行）</b>どの欄にも入れていません。要る場合は、欄を開いて書き足してください。<div class="sumt" style="margin-top:6px">' + esc(r.left.join('\n')) + '</div></div>';
+  return h;
+}
+function runImport(text){
+  var d = S.d, t = normText(text), m = /^[ \u3000]*お名前\s*[：:]\s*(.*)$/m.exec(t), todo = [], ok = [];
+  if (m) {
+    var ids = [], miss = [];
+    m[1].split(/[・、,]/).forEach(function(n){ n = n.trim(); if (!n) return; var id = tagKid(n, S.children); if (id) { if (ids.indexOf(id) < 0) ids.push(id); } else miss.push(n); });
+    if (miss.length) todo.push('お名前「' + miss.join('・') + '」は、担当のお子様の登録と合いませんでした。「はじめに」でお子様を選んでから、もう一度貼ってください。');
+    if (ids.length && !miss.length) { d.children = ids; ids.forEach(ensureKid); S.kid = ids[0]; }
+  }
+  if (!d.children.length) return { stop: 'お子様を選んでから、もう一度「欄に分ける」を押してください。お名前の行が、登録と合いませんでした。' };
+  var kids = d.children.map(child), R = parseDraft(t, kids, SHITEN);
+  ['date', 'start', 'end', 'weather', 'place'].forEach(function(k){ if (R.top[k]) d[k] = R.top[k]; });
+  if (R.top.iki != null) d.hon.iki = R.top.iki; if (R.top.kaeri != null) d.hon.kaeri = R.top.kaeri;
+  kids.forEach(function(c){
+    var P = R.kid[c.id]; if (!P) return; ensureKid(c.id); var K = d.kids[c.id];
+    K.kenko = P.kenko.join('\n'); K.hiki = P.hiki.join('\n');
+    K.rec = P.items.map(buildRec); K.autoOff = [];
+    var used = {};
+    K.katsudo = P.katsudo.map(function(l){
+      var r = l.time ? K.rec.filter(function(x){ return x.time === l.time && x.type !== '検温' && !used[x.id]; })[0] : null, o = { id: uid(), time: l.time, text: l.text };
+      if (r) { used[r.id] = 1; o.auto = r.id; o.edited = true; }
+      return o;
+    });
+    K.rec.forEach(function(r){ if (!used[r.id] && r.type !== '検温' && P.katsudo.length) K.autoOff.push(r.id); });
+    K.yousu = P.yousu.length ? P.yousu.map(function(x){ return { id: uid(), text: x }; }) : [{ id: uid(), text: '' }];
+    if (P.shiten) K.shiten = P.shiten; K.koremade = P.koremade.join('\n'); K.jikai = P.jikai.join('\n');
+    ok.push(c.name + '：1の記録 ' + K.rec.length + '件／2 活動の記録 ' + K.katsudo.length + '行／3 の場面 ' + P.yousu.length + 'つ');
+    var noT = K.rec.filter(function(r){ return !r.time; }).length, sl = K.rec.filter(function(r){ return r.type === '睡眠'; }).length;
+    if (noT) todo.push(c.name + '：時刻のない記録が' + noT + '件あります。1の欄の記録の「直す」から、時刻を入れてください。');
+    if (sl) todo.push(c.name + '：睡眠の記録が' + sl + '件あります。1の欄の記録の「直す」から、睡眠チェックを選んでください。');
+  });
+  d.ren.hoikuen = R.ren.hoikuen.join('\n'); d.ren.sonota = R.ren.sonota.join('\n');
+  if (R.ren.md && d.date) { var p = d.date.split('-'), y = +p[0]; if (R.ren.md[0] * 100 + R.ren.md[1] < (+p[1]) * 100 + (+p[2])) y++; d.ren.yd = y + '-' + pad(R.ren.md[0]) + '-' + pad(R.ren.md[1]); d.ren.ys = R.ren.ys; d.ren.ye = R.ren.ye; }
+  var bl = blanks(d, kids); if (bl.length) todo.push('【　】のままの所があります：' + bl.join('　'));
+  R.warn.forEach(function(w){ todo.push(w); });
+  if (!d.hon.daitai) todo.push('5の「代替訪問」と「写真」は、下書きにないため、5の欄で選んでください。');
+  return { ok: ok.length ? ok : ['「はじめに」の欄だけ入れました。'], todo: todo, left: R.left };
+}
+function act5(a, v, el){
+  var d = S.d, m;
+  if (a === 'memoParse') {
+    var t = ($('memo_t') || {}).value || ''; if (!t.trim()) { alertBox('メモを貼ってから押してください。'); return true; }
+    var C = child(S.kid), kids = d.children.map(child), items = parseMemo(t, C.form);
+    if (!items.length) { alertBox('振り分けられる行がありませんでした。'); return true; }
+    items.forEach(function(it){ it.kid = (it.tag && tagKid(it.tag, kids)) || S.kid; var f = child(it.kid).form; if (it.type && it.type !== KATSU && TYPES[f].indexOf(it.type) < 0) it.type = XTYPE[it.type] || ''; });
+    S.memo = { text: t, items: items }; S.keep = true; render(); var e = $('memo'); if (e) e.scrollIntoView({ block: 'start' }); return true;
+  }
+  if (a === 'memoCancel') { S.memo.items = null; S.keep = true; render(); return true; }
+  if (a === 'memoCommit') {
+    var L = S.memo.items;
+    if (L.some(function(it){ return !it.type; })) { alertBox('入れる欄を選んでいない行があります。色の付いた行を確かめてください。'); return true; }
+    if (L.some(function(it){ return !it.time && it.type !== '入れない'; })) { alertBox('時刻のない行があります。時刻を入れるか、「入れない」を選んでください。'); return true; }
+    var nr = 0, nk = 0;
+    L.forEach(function(it){ if (it.type === '入れない') return; var K = d.kids[it.kid]; if (it.type === KATSU) { K.katsudo.push({ id: uid(), time: it.time, text: it.text }); nk++; } else { K.rec.push(buildRec(it)); nr++; } });
+    d.children.forEach(function(id){ syncAuto(d.kids[id]); });
+    S.memo = null; dirty(); render(); alertBox('1の記録に' + nr + '件、2 活動の記録に' + nk + '行を入れました。' + (nr ? '記録の時刻と名前は、2 活動の記録にも自動で並びます。' : '')); return true;
+  }
+  if (a === 'impOpen') { S.impOpen = !S.impOpen; S.keep = true; render(); return true; }
+  if (a === 'impRun') {
+    var tx = ($('imp_t') || {}).value || ''; if (!tx.trim()) { alertBox('下書きを貼ってから押してください。'); return true; }
+    if (hasContent() && el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = '今の入力を置き換えて、分ける'; return true; }
+    var r = runImport(tx); if (r.stop) { alertBox(r.stop); return true; }
+    S.impRes = r; S.impOpen = false; S.impText = ''; S.errs = null; dirty(); render(); window.scrollTo(0, 0); return true;
+  }
+  return false;
+}
 function vEdit(){
   var d = S.d, st = S.step, h = '';
   head({ h1: (st === 0 ? 'はじめに' : st === 6 ? '内容の確認' : STEPS[st]), back: st === 0 ? ['一覧へ', 'home'] : ['前へ', 'prev'], step: Math.min(st, 5) });
@@ -273,6 +579,8 @@ function vEdit(){
   if (st > 0 && st < 5) h += kidTabs();
   var k = S.kid, kp = 'kids.' + k, K = d.kids[k], C = k ? child(k) : null;
   if (st === 0) {
+    if (S.impRes) h += impResHtml();
+    if (!HQ) h += impCard();
     h += '<div class="lab">お子様（担当しているお子様だけが出ます）</div>';
     var grp = d.children.length ? child(d.children[0]).group : null;
     h += '<div class="chips">'+S.children.map(function(c){ var on = d.children.indexOf(c.id) >= 0, dis = grp && c.group !== grp; return '<button class="chip'+(on ? ' on' : '')+'" data-a="pick" data-v="'+c.id+'"'+(dis ? ' disabled style="opacity:.4"' : '')+' aria-pressed="'+on+'">'+esc(c.name)+'</button>'; }).join('')+'</div>';
@@ -284,12 +592,13 @@ function vEdit(){
     h += fld('保育場所', 'place', 'text', '移動した順に「→」でつなぎます。', '（例）ご自宅→公園→ご自宅');
   } else if (st === 1) {
     h += intent('保護者様がご帰宅後に、次のミルクやお食事、おむつ替え、寝かしつけを判断するための記録です。時刻と量を、事実で残します。', ['おむつ替えは、そのたびに尿のみか便かを選びます。お腹の調子を保護者様が判断できるようにするためです。','睡眠は、どこで・どう眠ったかを添えます。ご帰宅後の寝かしつけを考えやすくするためです。','食事は「メニュー名（内訳と食べた量）」の形で書きます。何をどのくらい食べたかが、ひと目で分かるようにするためです。']);
-    h += '<div class="lab">押して記録を足す（時刻は今の時刻が入り、直せます）</div>';
+    if (!S.tehonMode) h += memoCard(C);
+    h += '<div class="lab">押して1件ずつ足す（メモがない日に。時刻は今の時刻が入り、直せます）</div>';
     h += chips(TYPES[C.form], function(x){ return S.rf && S.rf.type === x; }, 'rtype');
     h += '<div class="note">'+esc(C.name)+'は'+esc(C.form)+'の様式です。\n睡眠チェックは、乳児用・幼児用のどちらでも、睡眠が「あり」の日に選びます。眠っている間の安全を確かめた記録を、必ず残すためです。</div>';
     if (S.rf) h += recForm();
     var recs = K.rec.slice().sort(function(a,b){ return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; });
-    h += '<div class="card"><div class="lab">'+esc(C.name)+'の記録</div>'+(recs.length ? recs.map(function(r){ return '<div class="rec"><div class="t">'+esc(r.time)+'</div><div class="x">'+esc(recText(r))+'</div><div style="display:flex;flex-direction:column;gap:6px"><button data-a="redit:'+r.id+'">直す</button><button data-a="rdel:'+r.id+'">消す</button></div></div>'; }).join('') : '<div class="note">まだ記録はありません。</div>')+'</div>';
+    h += '<div class="card"><div class="lab">'+esc(C.name)+'の記録</div>'+(recs.length ? recs.map(function(r){ return '<div class="rec"><div class="t">'+(r.time ? esc(r.time) : '<span style="color:var(--warnink);font-size:11px">時刻なし</span>')+'</div><div class="x">'+esc(recText(r))+'</div><div style="display:flex;flex-direction:column;gap:6px"><button data-a="redit:'+r.id+'">直す</button><button data-a="rdel:'+r.id+'">消す</button></div></div>'; }).join('') : '<div class="note">まだ記録はありません。</div>')+'</div>';
     h += area('健康状態・機嫌', kp+'.kenko', '「元気でした」だけにせず、見られた様子を書きます。原因の決めつけはしません。');
     h += '<div class="card"><div class="lab">お怪我のご報告</div>'+chips(['なし','あり'], function(x){ return (K.injury.on ? 'あり' : 'なし') === x; }, 'injury');
     if (K.injury.on) h += '<div class="note">発生時刻・状況・部位と程度・処置・その後のご様子を、事実で書きます。保護者様が、ご帰宅後に様子を見るときの手がかりにするためです。</div>'+fld('発生時刻', kp+'.injury.time', 'time')+area('状況', kp+'.injury.jokyo', null, null, 2)+area('部位・程度', kp+'.injury.bui', null, null, 2)+area('その場の対応', kp+'.injury.taio', null, null, 2)+area('その後の様子', kp+'.injury.sonogo', null, null, 2);
@@ -352,6 +661,7 @@ function validate(){
   d.children.forEach(function(id){
     var K = d.kids[id], n = d.children.length > 1 ? child(id).name + '　' : '';
     if (!t(K.kenko)) e.push(n + '1 健康と生活：健康状態・機嫌');
+    if (K.rec.some(function(r){ return !r.time; })) e.push(n + '1 健康と生活：時刻のない記録があります（記録の「直す」から、時刻を入れてください）');
     if (K.rec.some(function(r){ return r.type === '睡眠' && !r.flag; })) e.push(n + '1 健康と生活：睡眠の記録があります。睡眠チェックを選んでください（睡眠の記録の「直す」から）');
     if (K.injury.on && !(t(K.injury.time) && t(K.injury.jokyo) && t(K.injury.bui) && t(K.injury.taio) && t(K.injury.sonogo))) e.push(n + '1 健康と生活：お怪我のご報告の5つの欄');
     if (!t(K.hiki)) e.push(n + '1 健康と生活：お引き渡し時の様子');
@@ -362,6 +672,7 @@ function validate(){
     if (!t(K.koremade)) e.push(n + '4：これまでの姿');
     if (!t(K.jikai)) e.push(n + '4：次回の関わり');
   });
+  var bl = blanks(d, d.children.map(child)); if (bl.length) e.push('【　】のままの所があります：' + bl.join('　') + '（書いてから' + (HQ ? '保存' : '提出') + 'します）');
   if (!d.hon.daitai) e.push('5 本部へ提出する欄：代替訪問');
   if (!t(d.hon.iki) || !t(d.hon.kaeri)) e.push('5 本部へ提出する欄：利用駅（行き・帰り）。電車・バスを使わない日は「なし」');
   if (!d.hon.photo) e.push('5 本部へ提出する欄：写真');
@@ -519,11 +830,12 @@ function goHome(){
     render();
   }).catch(function(){ S.msg = '電波がないため、一覧を新しくできませんでした。'; if (S.sitter) render(); else { S.view = 'login'; S.msg = '電波がつながってから、もう一度開いてください。'; render(); } });
 }
-function openDraft(d){ S.d = d; S.view = 'edit'; S.step = 0; S.rf = null; S.errs = null; d.children.forEach(ensureKid); S.kid = d.children[0] || null; setStatus(''); render(); }
+function openDraft(d){ S.d = d; S.view = 'edit'; S.step = 0; S.rf = null; S.errs = null; S.memo = null; S.impRes = null; S.impOpen = false; S.impText = ''; d.children.forEach(ensureKid); S.kid = d.children[0] || null; setStatus(''); render(); }
 function act(a, v, el){
   var d = S.d, K = d && S.kid ? d.kids[S.kid] : null, m;
   if (HQ && hqAct(a, v, el)) return;
   if (!HQ && act4(a, v)) return;
+  if (S.view === 'edit' && act5(a, v, el)) return;
   if (a === 'login') {
     var pin = $('pin').value; if (!/^\d{4}$/.test(pin)) { S.msg = '数字4桁を入れてください。'; return render(); }
     S.busy = true; render();
@@ -612,6 +924,9 @@ document.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' && ev.
 document.addEventListener('input', function(ev){
   var el = ev.target;
   if (el.dataset.r) { S.rf[el.dataset.r] = el.value; return; }
+  if (el.id === 'memo_t') { S.memo = S.memo || {}; S.memo.text = el.value; return; }
+  if (el.id === 'imp_t') { S.impText = el.value; return; }
+  if (el.dataset.m && S.memo && S.memo.items) { var mm = el.dataset.m.split('.'), it = S.memo.items[+mm[0]]; it[mm[1]] = el.value; if (mm[1] !== 'text') { if (mm[1] === 'type') it.guess = false; if (mm[1] === 'kid') { var f5 = child(it.kid).form; if (it.type && it.type !== KATSU && it.type !== '入れない' && TYPES[f5].indexOf(it.type) < 0) it.type = XTYPE[it.type] || ''; } S.keep = true; render(); } return; }
   if (!el.dataset.p || !S.d) return;
   setP(S.d, el.dataset.p, el.value); dirty();
   var km = /^(kids\.[^.]+\.katsudo\.\d+)\.text$/.exec(el.dataset.p); if (km) { var ln = getP(S.d, km[1]); if (ln && ln.auto) ln.edited = true; }
