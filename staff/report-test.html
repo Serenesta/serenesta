@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>シッティングレポート（テスト）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#F3F6F8;--ink:#24404F;--sub:#4F6470;--line:#DCE5EA;--pri:#2F5F7A;--soft:#E8F0F4;--warnbg:#FFF6E5;--warnbd:#E8C98A;--warnink:#7A4B00;--okink:#1E6B45;--okbg:#E3F3EA;--bd:#9FB4C0}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;font-size:15px;line-height:1.65}
+.wrap{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px 12px;position:sticky;top:0;z-index:5;display:flex;flex-direction:column;gap:8px}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:28px}
+.badge{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.06em}
+.status{font-size:12px;font-weight:700;color:var(--okink);text-align:right}
+.status.warn{color:var(--warnink)}
+h1{margin:0;font-size:20px;font-weight:700}
+.bar{display:flex;gap:6px}.bar i{flex:1;height:6px;border-radius:3px;background:#C9D6DD}.bar i.on{background:var(--pri)}
+main{flex:1;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+footer{background:#fff;border-top:1px solid var(--line);padding:12px 20px calc(18px + env(safe-area-inset-bottom));display:flex;gap:10px;position:sticky;bottom:0}
+.lab{font-size:13px;font-weight:700;color:var(--sub)}
+.note{font-size:12px;line-height:1.6;color:var(--sub);white-space:pre-line}
+.intent{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.intent b{display:block}
+.intent li{margin-left:1.1em;padding-left:0}
+.intent ul{margin:0;padding:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.card.pri{border-color:var(--pri)}
+.notice{border-radius:12px;padding:12px 14px;font-size:13px;white-space:pre-line}
+.notice b{display:block}
+.notice.ok{background:var(--okbg);border:1px solid #A9D6BC}.notice.ok b{color:var(--okink)}
+.notice.warn{background:var(--warnbg);border:1px solid var(--warnbd)}.notice.warn b{color:var(--warnink)}
+.f{display:flex;flex-direction:column;gap:6px}
+input[type=text],input[type=date],input[type=time],input[type=number],input[type=password],textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--bd);border-radius:10px;padding:12px 14px;width:100%;min-height:48px}
+textarea{line-height:1.7;border-radius:12px;resize:vertical;min-height:96px}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid #9CC3D8;outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid var(--bd);background:#fff;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn{font:inherit;display:block;text-align:center;font-size:15px;font-weight:700;padding:14px 8px;border-radius:12px;flex:1 1 0;background:#fff;color:var(--pri);border:1.5px solid var(--pri);cursor:pointer;min-height:50px}
+.btn.p{background:var(--pri);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.link{font:inherit;font-size:14px;font-weight:700;color:var(--pri);background:none;border:0;padding:10px 0;text-align:left;cursor:pointer;text-decoration:underline}
+.rec{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #E6ECF0}
+.rec:last-child{border-bottom:0}
+.rec .t{font-weight:700;width:48px;flex-shrink:0}
+.rec .x{flex:1;white-space:pre-line;word-break:break-word}
+.rec button{font:inherit;font-size:12px;font-weight:700;color:var(--sub);background:#E6ECF0;border:0;border-radius:999px;padding:8px 12px;min-height:36px;cursor:pointer}
+.row2{display:flex;gap:10px}.row2>*{flex:1;min-width:0}
+.sum{display:flex;justify-content:space-between;font-weight:700;padding:8px 0}
+.center{text-align:center}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header id="hd"></header>
+<main id="mn"></main>
+<footer id="ft" class="hide"></footer>
+</div>
+<script>
+(function(){
+'use strict';
+var API = window.SR_API || 'https://script.google.com/macros/s/AKfycbz_yQ2DOHFaxs_zfRAbpHLB5tP5gRtVBKsN1tZ-X4-Dfc11mMTCqlC3S4UK5RCEN78MNw/exec';
+var KEY = new URLSearchParams(location.search).get('k') || '';
+var LSKEY = 'srt_pending_' + KEY.slice(0, 8);
+var S = { view: 'login', token: null, sitter: null, children: [], drafts: [], d: null, step: 0, kid: null, rf: null, msg: '', busy: false };
+var SHITEN = ['安心と感覚','気持ちの調整','自分で決める・やってみる','人との関わり','言葉とやりとり','遊び・探索・想像','体の使い方','生活のこと'];
+var TYPES = { '乳児用': ['水分・ミルク','お食事・おやつ','おむつ替え','トイレ','睡眠','検温','入浴・沐浴'], '幼児用': ['食事・水分','トイレ','おむつ替え','睡眠','検温','入浴'] };
+var PH = { '水分・ミルク': '（例）ミルク 160ml（完飲・ゲップあり）', 'お食事・おやつ': '（例）昼食　肉うどん（2/3）', '食事・水分': '（例）昼食　肉うどん（2/3）、麦茶', '入浴・沐浴': '（例）シャワーで体を流しました。', '入浴': '（例）シャワーで体を流しました。' };
+var STEPS = ['はじめに','1 健康と生活','2 活動の記録','3 お子様のご様子','4 成長の記録と次の関わり','5 ご家庭へのご連絡'];
+var WD = ['日','月','火','水','木','金','土'];
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function $(id){ return document.getElementById(id); }
+function uid(){ var a = new Uint8Array(12); crypto.getRandomValues(a); return Array.from(a, function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }
+function pad(n){ return ('0'+n).slice(-2); }
+function nowHM(){ var t = new Date(); return pad(t.getHours())+':'+pad(t.getMinutes()); }
+function today(){ var t = new Date(); return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate()); }
+function dateJ(s){ if(!s) return '日付未入力'; var p = s.split('-'), dt = new Date(+p[0], +p[1]-1, +p[2]); return (+p[1])+'/'+(+p[2])+'（'+WD[dt.getDay()]+'）'; }
+function hm(iso){ var t = new Date(iso); return isNaN(t) ? '' : pad(t.getHours())+':'+pad(t.getMinutes()); }
+function getP(o, path){ return path.split('.').reduce(function(a,k){ return a == null ? a : a[k]; }, o); }
+function setP(o, path, v){ var ks = path.split('.'), last = ks.pop(); ks.reduce(function(a,k){ return a[k]; }, o)[last] = v; }
+function child(id){ return S.children.filter(function(c){ return c.id === id; })[0]; }
+
+/* ---------- 通信と一時保存 ---------- */
+function api(p){
+  var ctl = new AbortController(), tm = setTimeout(function(){ ctl.abort(); }, 25000);
+  return fetch(API, { method: 'POST', body: JSON.stringify(p), redirect: 'follow', signal: ctl.signal, cache: 'no-store', referrerPolicy: 'no-referrer' })
+    .then(function(r){ return r.json(); }).finally(function(){ clearTimeout(tm); });
+}
+function pend(){ try { return JSON.parse(localStorage.getItem(LSKEY) || '{}'); } catch(e){ return {}; } }
+function pendSave(m){ try { if (Object.keys(m).length) localStorage.setItem(LSKEY, JSON.stringify(m)); else localStorage.removeItem(LSKEY); } catch(e){} }
+function purgeOld(){ var m = pend(), lim = Date.now() - 7*86400000, ch = false; Object.keys(m).forEach(function(k){ if (m[k].at < lim) { delete m[k]; ch = true; } }); if (ch) pendSave(m); }
+var tmr = null, flushing = false;
+function setStatus(t, warn){ var e = $('st'); if (e) { e.textContent = t; e.className = 'status' + (warn ? ' warn' : ''); } S.status = [t, warn]; }
+function dirty(){
+  var d = S.d; if (!d) return;
+  d.rev = (d.rev || 0) + 1;
+  var m = pend(); m[d.id] = { draft: d, at: Date.now() }; pendSave(m);
+  setStatus('保存しています…');
+  clearTimeout(tmr); tmr = setTimeout(flush, 1500);
+}
+function flush(){
+  if (flushing || !S.token) return Promise.resolve();
+  var m = pend(), ids = Object.keys(m);
+  if (!ids.length) return Promise.resolve();
+  flushing = true;
+  var chain = Promise.resolve(), failed = false;
+  ids.forEach(function(id){
+    chain = chain.then(function(){
+      if (failed) return;
+      var sent = m[id].draft, rev = sent.rev;
+      return api({ action: 'save', token: S.token, draft: sent }).then(function(r){
+        if (r.ok) {
+          var cur = pend();
+          if (cur[id] && cur[id].draft.rev === rev) { delete cur[id]; pendSave(cur); }
+          if (r.stale) S.msg = 'ほかの端末で、より新しい内容が保存されています。一覧から開き直してください。';
+        } else if (r.code === 'auth') { failed = true; S.token = null; sessionStorage.removeItem('srt_t'); S.view = 'login'; S.msg = '時間がたったため、もう一度暗証番号を入れてください。入力した内容は残っています。'; render(); }
+        else if (r.code === 'toolong') { failed = true; setStatus('文が長すぎて保存できません。本部へご連絡ください。', true); }
+        else { failed = true; setStatus('保存できませんでした。もう一度試します。', true); }
+      });
+    });
+  });
+  return chain.then(function(){
+    if (!failed) setStatus(Object.keys(pend()).length ? '保存しています…' : '保存しました ' + nowHM());
+  }).catch(function(){
+    setStatus('電波がないため、この端末に一時保存しています。つながると自動で送ります。', true);
+  }).finally(function(){ flushing = false; if (Object.keys(pend()).length && !failed) { clearTimeout(tmr); tmr = setTimeout(flush, 4000); } });
+}
+window.addEventListener('online', function(){ flush(); });
+document.addEventListener('visibilitychange', function(){ if (document.hidden) { clearTimeout(tmr); flush(); } });
+setInterval(function(){ if (Object.keys(pend()).length) flush(); }, 20000);
+
+/* ---------- 画面 ---------- */
+function head(o){
+  var h = '<div class="toprow">' + (o.back ? '<button class="link" data-a="'+o.back[1]+'">← '+esc(o.back[0])+'</button>' : '<div class="badge">'+esc(o.badge || 'Serenesta')+'</div>') + '<div id="st" class="status'+(S.status && S.status[1] ? ' warn' : '')+'" role="status" aria-live="polite">'+esc(o.status === false ? '' : (S.status ? S.status[0] : ''))+'</div></div>';
+  if (o.step != null) { h += '<div class="bar">'; for (var i = 0; i < 6; i++) h += '<i class="'+(i <= o.step ? 'on' : '')+'"></i>'; h += '</div>'; }
+  h += '<h1>'+esc(o.h1)+'</h1>';
+  $('hd').innerHTML = h;
+}
+function foot(btns){ var f = $('ft'); if (!btns) { f.className = 'hide'; f.innerHTML = ''; return; } f.className = ''; f.innerHTML = btns.join(''); }
+function btn(t, a, p, dis){ return '<button class="btn'+(p ? ' p' : '')+'" data-a="'+a+'"'+(dis ? ' disabled' : '')+'>'+esc(t)+'</button>'; }
+function intent(body, rules){ var h = '<div class="intent"><b>この欄で大切にしていること</b><div>'+esc(body)+'</div>'; if (rules && rules.length) h += '<b>書き方</b><ul>'+rules.map(function(r){ return '<li>'+esc(r)+'</li>'; }).join('')+'</ul>'; return h + '</div>'; }
+function notice(t, b, kind){ return '<div class="notice '+(kind || 'warn')+'"><b>'+esc(t)+'</b>'+esc(b)+'</div>'; }
+function fld(label, path, type, note, ph, extra){ return '<div class="f"><label class="lab" for="i_'+path+'">'+esc(label)+'</label><input id="i_'+path+'" type="'+(type || 'text')+'" data-p="'+path+'" value="'+esc(getP(S.d, path))+'"'+(ph ? ' placeholder="'+esc(ph)+'"' : '')+(extra || '')+'>'+(note ? '<div class="note">'+esc(note)+'</div>' : '')+'</div>'; }
+function area(label, path, note, ph, rows){ return '<div class="f"><label class="lab" for="i_'+path+'">'+esc(label)+'</label><textarea id="i_'+path+'" data-p="'+path+'" rows="'+(rows || 4)+'"'+(ph ? ' placeholder="'+esc(ph)+'"' : '')+'>'+esc(getP(S.d, path))+'</textarea>'+(note ? '<div class="note">'+esc(note)+'</div>' : '')+'</div>'; }
+function chips(items, on, act){ return '<div class="chips">'+items.map(function(x, i){ return '<button class="chip'+(on(x, i) ? ' on' : '')+'" data-a="'+act+'" data-v="'+esc(x)+'" aria-pressed="'+(on(x, i) ? 'true' : 'false')+'">'+esc(x)+'</button>'; }).join('')+'</div>'; }
+function kidTabs(){ var d = S.d; if (d.children.length < 2) return ''; return '<div class="chips">'+d.children.map(function(id){ return '<button class="chip'+(S.kid === id ? ' on' : '')+'" data-a="kid" data-v="'+id+'">'+esc(child(id).name)+'</button>'; }).join('')+'</div>'; }
+
+function render(){
+  var keepY = window.scrollY;
+  if (S.view === 'login') vLogin(); else if (S.view === 'home') vHome(); else vEdit();
+  if (S.keep) { window.scrollTo(0, keepY); S.keep = false; } else window.scrollTo(0, 0);
+}
+function vLogin(){
+  head({ h1: 'シッティングレポート', badge: 'Serenesta（テスト）', status: false }); foot(null);
+  var h = '';
+  if (!KEY) h += notice('このページは、本部からお送りした専用のリンクから開いてください', 'リンクは、お一人ずつ違います。ほかの方へ渡さないでください。');
+  else {
+    if (S.msg) h += notice('お知らせ', S.msg);
+    h += '<div class="card"><div class="f"><label class="lab" for="pin">暗証番号（数字4桁）</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]*"><div class="note">ご本人だけがレポートを開けるようにするための確かめです。5回続けて違うと、止まります。</div></div>'+btn('開く', 'login', true, S.busy)+'</div>';
+    h += '<div class="note">これはテスト用の画面です。お子様のお名前や内容は、すべて架空のものを使ってください。</div>';
+  }
+  $('mn').innerHTML = h; S.msg = '';
+  var p = $('pin'); if (p) p.focus();
+}
+function vHome(){
+  head({ h1: 'シッティングレポート', badge: 'Serenesta（テスト）　' + S.sitter.name + ' さん' });
+  var h = '';
+  if (S.msg) { h += notice('お知らせ', S.msg); S.msg = ''; }
+  var pm = pend(), loc = Object.keys(pm);
+  h += '<div class="lab">下書き（自動で保存されています）</div>';
+  var seen = {}, list = [];
+  loc.forEach(function(id){ var d = pm[id].draft; seen[id] = 1; list.push({ id: id, date: d.date, children: d.children.map(function(c){ var k = child(c); return k ? k.name : ''; }).join('・'), updated: new Date(pm[id].at).toISOString(), local: true }); });
+  S.drafts.forEach(function(d){ if (!seen[d.id]) list.push(d); });
+  if (!list.length) h += '<div class="card"><div>下書きはありません。下の「新しいレポートを書く」から始めます。</div></div>';
+  list.forEach(function(d){
+    h += '<div class="card"><div><b>'+esc(dateJ(d.date))+'　'+esc(d.children || 'お子様未選択')+'</b></div><div class="note">最後の保存 '+esc(dateJ(d.updated.slice(0,10)))+' '+esc(hm(d.updated))+(d.local ? '　（この端末に一時保存中。つながると自動で送ります）' : '')+'</div><div class="row2">'+btn('続きを書く', 'open:'+d.id, false)+'<button class="btn" style="flex:0 0 88px" data-a="del:'+d.id+'">消す</button></div></div>';
+  });
+  h += '<div class="note">提出・過去のレポート・手本は、次の段階で使えるようになります。</div>';
+  $('mn').innerHTML = h;
+  foot([btn('新しいレポートを書く', 'new', true)]);
+}
+function newDraft(){
+  return { id: uid(), rev: 0, children: [], date: today(), start: '', end: '', weather: '', place: '', kids: {}, ren: { hoikuen: '', tate: [], azukari: false, yd: '', ys: '', ye: '', sonota: '' }, hon: { daitai: 'いいえ', iki: '', kaeri: '', photo: '', moushi: '', hogosha: '', kyukeiNG: false } };
+}
+function ensureKid(id){ var d = S.d; if (!d.kids[id]) d.kids[id] = { rec: [], kenko: '', hiki: '', injury: { on: false, time: '', jokyo: '', bui: '', taio: '', sonogo: '' }, katsudo: [], yousu: [{ id: uid(), text: '' }], shiten: '', koremade: '', jikai: '' }; }
+function hours(){ var d = S.d; if (!d.start || !d.end) return null; var a = d.start.split(':'), b = d.end.split(':'), m = (+b[0]*60 + +b[1]) - (+a[0]*60 + +a[1]); if (m <= 0) m += 1440; return m / 60; }
+function recText(r){
+  var x = r.type;
+  if (r.type === 'おむつ替え') { x += '　' + (r.a === '便あり' ? ((r.b || '便') + (r.c ? '・量は' + r.c : '')) : (r.a || '')); if (r.flag) x += '／便座に座りました'; }
+  else if (r.type === 'トイレ') { x += '　' + (r.a === '排便' ? '排便（' + (r.b || '') + (r.c ? '・量は' + r.c : '') + '）' : (r.a || '')); }
+  else if (r.type === '睡眠') { x += '　' + r.time + '〜' + (r.end || ''); if (r.flag) x += '／睡眠チェック：本部保管済み'; }
+  else if (r.type === '検温') { x += '　' + (r.a ? r.a + '℃' : ''); }
+  if (r.memo) x += (r.type === '睡眠' || r.type === '検温' || r.type === 'おむつ替え' || r.type === 'トイレ' ? '\n' : '　') + r.memo;
+  return x;
+}
+function vEdit(){
+  var d = S.d, st = S.step, h = '';
+  head({ h1: (st === 0 ? 'はじめに' : STEPS[st]), back: st === 0 ? ['一覧へ', 'home'] : ['前へ', 'prev'], step: st });
+  if (st > 0 && st < 5) h += kidTabs();
+  var k = S.kid, kp = 'kids.' + k, K = d.kids[k], C = k ? child(k) : null;
+  if (st === 0) {
+    h += '<div class="lab">お子様（担当しているお子様だけが出ます）</div>';
+    var grp = d.children.length ? child(d.children[0]).group : null;
+    h += '<div class="chips">'+S.children.map(function(c){ var on = d.children.indexOf(c.id) >= 0, dis = grp && c.group !== grp; return '<button class="chip'+(on ? ' on' : '')+'" data-a="pick" data-v="'+c.id+'"'+(dis ? ' disabled style="opacity:.4"' : '')+' aria-pressed="'+on+'">'+esc(c.name)+'</button>'; }).join('')+'</div>';
+    h += '<div class="note">ご家庭の名前や番号は、画面に出ません。お名前は、レポートに書く表記で入ります。打つ必要はありません。\n同じご家庭のごきょうだいは、一緒に選べます。乳児用・幼児用の様式は、お子様に合わせて自動で切り替わります。</div>';
+    h += fld('訪問日', 'date', 'date');
+    h += '<div class="f"><div class="lab">保育時間（ご予約の時刻）</div><div class="row2"><input type="time" data-p="start" aria-label="開始" value="'+esc(d.start)+'"><input type="time" data-p="end" aria-label="終了" value="'+esc(d.end)+'"></div><div class="note">ご予約の時刻を入れます。請求と勤務の記録は、この時刻をもとにします。実際にお引き渡しした時刻は、1の「お引き渡し時の様子」に書きます。</div></div>';
+    h += '<div id="kyukei">'+kyukeiHtml()+'</div>';
+    h += '<div class="f"><div class="lab">お天気</div>'+chips(['はれ','くもり','あめ','ゆき'], function(x){ return d.weather === x; }, 'weather')+'</div>';
+    h += fld('保育場所', 'place', 'text', '移動した順に「→」でつなぎます。', '（例）ご自宅→公園→ご自宅');
+  } else if (st === 1) {
+    h += intent('保護者様がご帰宅後に、次のミルクやお食事、おむつ替え、寝かしつけを判断するための記録です。時刻と量を、事実で残します。', ['おむつ替えは、そのたびに尿のみか便かを選びます。お腹の調子を保護者様が判断できるようにするためです。','睡眠は、どこで・どう眠ったかを添えます。ご帰宅後の寝かしつけを考えやすくするためです。','食事は「メニュー名（内訳と食べた量）」の形で書きます。何をどのくらい食べたかが、ひと目で分かるようにするためです。']);
+    h += '<div class="lab">押して記録を足す（時刻は今の時刻が入り、直せます）</div>';
+    h += chips(TYPES[C.form], function(x){ return S.rf && S.rf.type === x; }, 'rtype');
+    h += '<div class="note">'+esc(C.name)+'は'+esc(C.form)+'の様式です。\n睡眠チェックは、乳児用・幼児用のどちらでも、睡眠が「あり」の日に選びます。眠っている間の安全を確かめた記録を、必ず残すためです。</div>';
+    if (S.rf) h += recForm();
+    var recs = K.rec.slice().sort(function(a,b){ return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; });
+    h += '<div class="card"><div class="lab">'+esc(C.name)+'の記録</div>'+(recs.length ? recs.map(function(r){ return '<div class="rec"><div class="t">'+esc(r.time)+'</div><div class="x">'+esc(recText(r))+'</div><div style="display:flex;flex-direction:column;gap:6px"><button data-a="redit:'+r.id+'">直す</button><button data-a="rdel:'+r.id+'">消す</button></div></div>'; }).join('') : '<div class="note">まだ記録はありません。</div>')+'</div>';
+    h += area('健康状態・機嫌', kp+'.kenko', '「元気でした」だけにせず、見られた様子を書きます。原因の決めつけはしません。');
+    h += '<div class="card"><div class="lab">お怪我のご報告</div>'+chips(['なし','あり'], function(x){ return (K.injury.on ? 'あり' : 'なし') === x; }, 'injury');
+    if (K.injury.on) h += '<div class="note">発生時刻・状況・部位と程度・処置・その後のご様子を、事実で書きます。保護者様が、ご帰宅後に様子を見るときの手がかりにするためです。</div>'+fld('発生時刻', kp+'.injury.time', 'time')+area('状況', kp+'.injury.jokyo', null, null, 2)+area('部位・程度', kp+'.injury.bui', null, null, 2)+area('その場の対応', kp+'.injury.taio', null, null, 2)+area('その後の様子', kp+'.injury.sonogo', null, null, 2);
+    h += '</div>';
+    h += area('お引き渡し時の様子', kp+'.hiki', '実際にお引き渡しした時刻・場所・どなたへ、を書きます。鼻水やお怪我など、気になる点があれば必ず書きます。');
+  } else if (st === 2) {
+    h += intent('一日の流れを、ひと目で追うための欄です。保護者様はまずここで「いつ・どこで・何をしたか」をつかみ、様子は3の欄で読みます。', ['移動と遊び、引き継ぎを、時刻と一緒に1行ずつ書きます。','遊びは、場所が変わるごとに短く1行で書きます。遊びの中身やお子様の言葉は、3の欄に書きます。','短い言い切りでかまいません（例：入眠、おむつ替え）。']);
+    h += '<div class="card">'+(K.katsudo.length ? K.katsudo.map(function(l, i){ return '<div class="rec"><input type="time" style="width:112px;flex-shrink:0" aria-label="時刻" data-p="'+kp+'.katsudo.'+i+'.time" value="'+esc(l.time)+'"><input type="text" aria-label="したこと" data-p="'+kp+'.katsudo.'+i+'.text" value="'+esc(l.text)+'" placeholder="（例）公園に到着、遊具で遊ぶ"><button data-a="kdel:'+l.id+'">消す</button></div>'; }).join('') : '<div class="note">まだ行はありません。</div>')+'</div>';
+    h += '<div class="row2">'+btn('＋ 行を足す', 'kadd', false)+btn('時刻の順に並べる', 'ksort', false)+'</div>';
+    h += '<div class="note">1で入れた記録を自動で並べる機能は、次の段階で入ります。今は、行を足して書いてください。</div>';
+  } else if (st === 3) {
+    h += intent('保護者様はその場にいないため、レポートの言葉だけでお子様の一日を思い浮かべます。読んで場面が浮かび、安心できるように、見られた姿をそのまま書きます。', ['場面ごとに分けて書きます。1つの場面は「どこで・何をして・どんな言葉や表情だったか」です。','お子様の言葉はひらがなで書きます（カタカナの言葉はカタカナのまま）。声がそのまま聞こえるように伝えるためです。','「上手にできました」のような評価ではなく、したことを書きます。受け取り方は、保護者様にお任せするためです。','お子様の動作は「〜していました」と書きます。保護者様の動作には敬語を使います。','保護者様から気がかりを伺っているときは、それに関わる場面を必ず入れます。']);
+    h += notice('気持ちが崩れた場面を書くとき', 'その場では心配のない様子でも、言葉が強いと、保護者様は実際より大きく受け取ることがあります。1か所程度に絞り、控えめな言い方で、そのあとの様子まで書きます。うそは書きません。お怪我や体調は、必ず事実で書きます。\n迷ったときは「保護者様がこの文を読んだら、どんな場面を思い浮かべるか」で考えます。', 'ok');
+    K.yousu.forEach(function(s, i){ h += '<div class="f"><div style="display:flex;justify-content:space-between;align-items:center"><label class="lab" for="i_'+kp+'.yousu.'+i+'.text">場面 '+(i+1)+'</label>'+(K.yousu.length > 1 ? '<button class="link" style="padding:4px 0" data-a="ydel:'+s.id+'">この場面を消す</button>' : '')+'</div><textarea id="i_'+kp+'.yousu.'+i+'.text" rows="5" data-p="'+kp+'.yousu.'+i+'.text">'+esc(s.text)+'</textarea></div>'; });
+    h += '<div class="row2">'+btn('＋ 場面を足す', 'yadd', false)+'</div>';
+    h += '<div class="note">入力のたびに保存されます。アプリを閉じても、電波が切れても、続きから書けます。</div>';
+  } else if (st === 4) {
+    h += intent('一度きりの様子ではなく、続けて見ているからこそ分かるお子様の姿を、保護者様と分かち合う欄です。「次回の関わり」は、次のお預かりへの小さなお約束です。', ['毎回、成長や変化を書く必要はありません。変化がない日は、続いている姿をそのまま書きます。成長を毎回探すと、評価する言い方になりやすいためです。','うまくいかなかった場面は取り上げず、今見られる姿を書きます。','「次回の関わり」は、「これまでの姿」と同じ話題で1つ書きます。新しく試すことでも、今の関わりを続けることでもかまいません。','初めてのお預かりの日は、今日見られた姿を書きます。']);
+    h += '<div class="f"><div class="lab">今日の育ちの視点（いちばん印象に残った場面から1つ）</div>'+chips(SHITEN, function(x){ return K.shiten === x; }, 'shiten')+'<div class="note">年齢ごとの例は目安です。できる・できないを判断するものではありません。</div></div>';
+    h += area('これまでの姿', kp+'.koremade');
+    h += area('次回の関わり', kp+'.jikai');
+  } else {
+    h += intent('保護者様への引き継ぎの欄です。お子様の様子は3の欄でお伝えしています。ここは、保護者様が読んだあとに確かめることを、1か所で見つけられるようにする欄です。お伝えすることがあるものだけ書きます。');
+    h += area('保育園からの引き継ぎ（あれば）', 'ren.hoikuen', null, null, 3);
+    var tot = d.ren.tate.reduce(function(a, t){ return a + (parseInt(t.yen, 10) || 0); }, 0);
+    h += '<div class="card"><div class="lab">立替（あれば）</div>'+d.ren.tate.map(function(t, i){ return '<div class="rec"><input type="text" aria-label="内容" data-p="ren.tate.'+i+'.item" value="'+esc(t.item)+'" placeholder="（例）電車（行き）"><input type="number" inputmode="numeric" style="width:104px;flex-shrink:0" aria-label="金額（円）" data-p="ren.tate.'+i+'.yen" value="'+esc(t.yen)+'" placeholder="円"><button data-a="tdel:'+t.id+'">消す</button></div>'; }).join('')+'<div class="sum"><div>合計（自動で計算）</div><div id="tot">'+tot.toLocaleString('ja-JP')+'円</div></div><div class="row2">'+btn('＋ 立替を足す', 'tadd', false)+'</div>'+chips(['お預かりしたお金から支払った'], function(){ return d.ren.azukari; }, 'azukari')+'</div>';
+    h += '<div class="card"><div class="lab">次回のご予約（あれば）</div>'+'<input type="date" aria-label="次回の日付" data-p="ren.yd" value="'+esc(d.ren.yd)+'"><div class="row2"><input type="time" aria-label="次回の開始" data-p="ren.ys" value="'+esc(d.ren.ys)+'"><input type="time" aria-label="次回の終了" data-p="ren.ye" value="'+esc(d.ren.ye)+'"></div><div id="yoyaku" class="note">'+esc(yoyakuText())+'</div></div>';
+    h += area('そのほかのご連絡（あれば）', 'ren.sonota', null, null, 3);
+    h += '<div class="lab">本部へ提出する欄（保護者様には表示されません）</div>';
+    h += '<div class="card"><div class="f"><div class="lab">代替訪問</div>'+chips(['いいえ','はい'], function(x){ return d.hon.daitai === x; }, 'daitai')+'</div>'+fld('利用駅（行き）', 'hon.iki', 'text', null, '（例）〇〇→△△')+fld('利用駅（帰り）', 'hon.kaeri', 'text', '乗った駅→降りた駅を書きます。電車・バスを使わない日は「なし」と書きます。交通費を正しく精算するためです。', '（例）△△→〇〇')+'<div class="f"><div class="lab">写真</div>'+chips(['削除済み','写真送付なし'], function(x){ return d.hon.photo === x; }, 'photo')+'</div>'+area('次に入るシッターへの申し送り（あれば）', 'hon.moushi', null, null, 3)+area('保護者様から（前回のレポートへのご返信があれば転記）', 'hon.hogosha', null, null, 3)+'</div>';
+    h += notice('テスト用の画面です', '提出は、次の段階で使えるようになります。ここまでの入力は、下書きとして保存されています。', 'ok');
+  }
+  $('mn').innerHTML = h;
+  foot(st < 5 ? [btn('あとで続ける', 'home', false), btn('次へ', 'next', true)] : [btn('一覧へ戻る', 'home', true)]);
+}
+function kyukeiHtml(){
+  var hh = hours(); if (hh == null || S.sitter.kind !== '雇用') return '';
+  var over = hh > 6, d = S.d;
+  var h = notice('休憩：'+(over ? '60分（自動）' : '0分（自動）'), '保育時間が6時間を超えると、休憩60分が自動で記録されます。6時間以下の日は0分です。分数を選ぶ必要はありません。'+(over ? '\n休憩が取れなかった日は、下のボタンで知らせてください。働いた時間を正しく記録し、賃金を正しくお支払いするためです。本部が確かめてから、記録を直します。' : ''), 'ok');
+  if (over) h += '<div style="margin-top:10px">'+chips(['休憩が取れませんでした（本部に知らせる）'], function(){ return d.hon.kyukeiNG; }, 'kyukei')+'</div>';
+  return h;
+}
+function yoyakuText(){ var r = S.d.ren; if (!r.yd || !r.ys || !r.ye) return '日付と時刻を選ぶと、ここに文が出ます。曜日は自動で入ります。'; var p = r.yd.split('-'), dt = new Date(+p[0], +p[1]-1, +p[2]); return '次回は'+(+p[1])+'/'+(+p[2])+'（'+WD[dt.getDay()]+'）'+r.ys.replace(/^0/, '')+'-'+r.ye.replace(/^0/, '')+'で承っております。'; }
+function recForm(){
+  var r = S.rf, h = '<div class="card pri" id="rf"><div><b>'+esc(r.type)+(r.id ? 'を直す' : 'を足す')+'</b></div>';
+  h += '<div class="row2"><div class="f"><label class="lab" for="rf_time">'+(r.type === '睡眠' ? '眠った時刻' : '時刻')+'</label><input id="rf_time" type="time" data-r="time" value="'+esc(r.time)+'"></div>'+(r.type === '睡眠' ? '<div class="f"><label class="lab" for="rf_end">起きた時刻</label><input id="rf_end" type="time" data-r="end" value="'+esc(r.end || '')+'"></div>' : '')+(r.type === '検温' ? '<div class="f"><label class="lab" for="rf_a">体温（℃）</label><input id="rf_a" type="number" inputmode="decimal" step="0.1" data-r="a" value="'+esc(r.a || '')+'"></div>' : '')+'</div>';
+  if (r.type === 'おむつ替え') {
+    h += chips(['尿のみ','便あり'], function(x){ return r.a === x; }, 'ra');
+    if (r.a === '便あり') h += '<div class="lab">便の状態</div>'+chips(['軟便','普通便','硬い便'], function(x){ return r.b === x; }, 'rb')+'<div class="lab">量</div>'+chips(['少なめ','中くらい','多め'], function(x){ return r.c === x; }, 'rc');
+    h += chips(['便座に座った'], function(){ return r.flag; }, 'rflag');
+  } else if (r.type === 'トイレ') {
+    h += chips(['排尿','排便','出なかった'], function(x){ return r.a === x; }, 'ra');
+    if (r.a === '排便') h += '<div class="lab">便の状態</div>'+chips(['軟便','普通便','硬い便'], function(x){ return r.b === x; }, 'rb')+'<div class="lab">量</div>'+chips(['少なめ','中くらい','多め'], function(x){ return r.c === x; }, 'rc');
+  } else if (r.type === '睡眠') {
+    h += '<div class="lab">睡眠チェック</div>'+chips(['睡眠チェック表を本部へ送りました（本部保管済み）'], function(){ return r.flag; }, 'rflag');
+  }
+  var lab = r.type === '睡眠' ? 'どこで・どう眠ったか' : (PH[r.type] ? '内容と量' : 'ひとこと（あれば）');
+  h += '<div class="f"><label class="lab" for="rf_memo">'+lab+'</label><textarea id="rf_memo" rows="2" data-r="memo" placeholder="'+esc(PH[r.type] || (r.type === '睡眠' ? '（例）抱っこ紐で入眠' : ''))+'">'+esc(r.memo || '')+'</textarea></div>';
+  h += '<div class="row2">'+btn('やめる', 'rcancel', false)+btn(r.id ? '直した内容にする' : 'この記録を足す', 'rsave', true)+'</div></div>';
+  return h;
+}
+
+/* ---------- 操作 ---------- */
+function goHome(){
+  clearTimeout(tmr); S.d = null; S.rf = null; S.view = 'home';
+  return flush().then(function(){ return api({ action: 'home', token: S.token }); }).then(function(r){
+    if (r.ok) { S.sitter = r.sitter; S.children = r.children; S.drafts = r.drafts; }
+    else { S.token = null; try { sessionStorage.removeItem('srt_t'); } catch(e){} S.view = 'login'; if (r.code !== 'auth') S.msg = '一覧を開けませんでした。もう一度お試しください。'; }
+    render();
+  }).catch(function(){ S.msg = '電波がないため、一覧を新しくできませんでした。'; if (S.sitter) render(); else { S.view = 'login'; S.msg = '電波がつながってから、もう一度開いてください。'; render(); } });
+}
+function openDraft(d){ S.d = d; S.view = 'edit'; S.step = 0; S.rf = null; d.children.forEach(ensureKid); S.kid = d.children[0] || null; setStatus(''); render(); }
+function act(a, v, el){
+  var d = S.d, K = d && S.kid ? d.kids[S.kid] : null, m;
+  if (a === 'login') {
+    var pin = $('pin').value; if (!/^\d{4}$/.test(pin)) { S.msg = '数字4桁を入れてください。'; return render(); }
+    S.busy = true; render();
+    return api({ action: 'login', key: KEY, pin: pin }).then(function(r){
+      S.busy = false;
+      if (r.ok) { S.token = r.token; try { sessionStorage.setItem('srt_t', r.token); } catch(e){} S.sitter = r.sitter; S.children = r.children; return goHome(); }
+      S.msg = r.code === 'badpin' ? '暗証番号が違います。あと'+r.left+'回違うと、止まります。' : r.code === 'locked' ? '5回続けて違ったため、止めています。本部へご連絡ください。' : r.code === 'stopped' ? 'このリンクは止められています。本部へご連絡ください。' : 'このリンクは使えません。本部からお送りしたリンクを開き直してください。';
+      render();
+    }).catch(function(){ S.busy = false; S.msg = '電波がつながりませんでした。もう一度お試しください。'; render(); });
+  }
+  if (a === 'new') return openDraft(newDraft());
+  if ((m = /^open:(.+)$/.exec(a))) {
+    var pm = pend(); if (pm[m[1]]) return openDraft(pm[m[1]].draft);
+    return api({ action: 'get', token: S.token, id: m[1] }).then(function(r){ if (r.ok) openDraft(r.draft); else { S.msg = '下書きを開けませんでした。'; goHome(); } }).catch(function(){ S.msg = '電波がないため、開けませんでした。'; render(); });
+  }
+  if ((m = /^del:(.+)$/.exec(a))) {
+    if (el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = '本当に消す'; return; }
+    var p2 = pend(); delete p2[m[1]]; pendSave(p2);
+    return api({ action: 'delete', token: S.token, id: m[1] }).then(goHome).catch(goHome);
+  }
+  if (a === 'home') return goHome();
+  if (a === 'prev') { S.step--; S.rf = null; return render(); }
+  if (a === 'next') {
+    if (S.step === 0 && !d.children.length) { S.msg = ''; alertBox('お子様を選んでください。'); return; }
+    if (S.step === 0) dirty();
+    S.step++; S.rf = null; return render();
+  }
+  if (a === 'kid') { S.kid = v; S.rf = null; S.keep = true; return render(); }
+  S.keep = true;
+  if (a === 'pick') { var i = d.children.indexOf(v); if (i >= 0) d.children.splice(i, 1); else { d.children.push(v); ensureKid(v); } S.kid = d.children[0] || null; dirty(); return render(); }
+  if (a === 'weather') { d.weather = d.weather === v ? '' : v; dirty(); return render(); }
+  if (a === 'kyukei') { d.hon.kyukeiNG = !d.hon.kyukeiNG; dirty(); return render(); }
+  if (a === 'rtype') { S.rf = (S.rf && S.rf.type === v && !S.rf.id) ? null : { type: v, time: nowHM(), a: '', b: '', c: '', flag: false, memo: '', end: '' }; render(); var f = $('rf'); if (f) f.scrollIntoView({ block: 'center' }); return; }
+  if (a === 'ra') { S.rf.a = v; return render(); }
+  if (a === 'rb') { S.rf.b = v; return render(); }
+  if (a === 'rc') { S.rf.c = v; return render(); }
+  if (a === 'rflag') { S.rf.flag = !S.rf.flag; return render(); }
+  if (a === 'rcancel') { S.rf = null; return render(); }
+  if (a === 'rsave') { var r = S.rf; if (!r.time) return alertBox('時刻を入れてください。'); if (r.id) { K.rec = K.rec.map(function(x){ return x.id === r.id ? r : x; }); } else { r.id = uid(); K.rec.push(r); } S.rf = null; dirty(); return render(); }
+  if ((m = /^redit:(.+)$/.exec(a))) { S.rf = JSON.parse(JSON.stringify(K.rec.filter(function(x){ return x.id === m[1]; })[0])); render(); var f2 = $('rf'); if (f2) f2.scrollIntoView({ block: 'center' }); return; }
+  if ((m = /^rdel:(.+)$/.exec(a))) { K.rec = K.rec.filter(function(x){ return x.id !== m[1]; }); dirty(); return render(); }
+  if (a === 'injury') { K.injury.on = v === 'あり'; dirty(); return render(); }
+  if (a === 'kadd') { K.katsudo.push({ id: uid(), time: '', text: '' }); dirty(); return render(); }
+  if (a === 'ksort') { K.katsudo.sort(function(x, y){ return (x.time || '99') < (y.time || '99') ? -1 : (x.time || '99') > (y.time || '99') ? 1 : 0; }); dirty(); return render(); }
+  if ((m = /^kdel:(.+)$/.exec(a))) { K.katsudo = K.katsudo.filter(function(x){ return x.id !== m[1]; }); dirty(); return render(); }
+  if (a === 'yadd') { K.yousu.push({ id: uid(), text: '' }); dirty(); return render(); }
+  if ((m = /^ydel:(.+)$/.exec(a))) { K.yousu = K.yousu.filter(function(x){ return x.id !== m[1]; }); dirty(); return render(); }
+  if (a === 'shiten') { K.shiten = K.shiten === v ? '' : v; dirty(); return render(); }
+  if (a === 'tadd') { d.ren.tate.push({ id: uid(), item: '', yen: '' }); dirty(); return render(); }
+  if ((m = /^tdel:(.+)$/.exec(a))) { d.ren.tate = d.ren.tate.filter(function(x){ return x.id !== m[1]; }); dirty(); return render(); }
+  if (a === 'azukari') { d.ren.azukari = !d.ren.azukari; dirty(); return render(); }
+  if (a === 'daitai') { d.hon.daitai = v; dirty(); return render(); }
+  if (a === 'photo') { d.hon.photo = d.hon.photo === v ? '' : v; dirty(); return render(); }
+}
+function alertBox(t){ var e = document.createElement('div'); e.className = 'notice warn'; e.setAttribute('role', 'alert'); e.innerHTML = '<b>'+esc(t)+'</b>'; var mn = $('mn'); mn.insertBefore(e, mn.firstChild); window.scrollTo(0, 0); setTimeout(function(){ e.remove(); }, 6000); }
+document.addEventListener('click', function(ev){ var el = ev.target.closest('[data-a]'); if (!el || el.disabled) return; act(el.dataset.a, el.dataset.v, el); });
+document.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' && ev.target.id === 'pin') act('login'); });
+document.addEventListener('input', function(ev){
+  var el = ev.target;
+  if (el.dataset.r) { S.rf[el.dataset.r] = el.value; return; }
+  if (!el.dataset.p || !S.d) return;
+  setP(S.d, el.dataset.p, el.value); dirty();
+  if (el.dataset.p === 'start' || el.dataset.p === 'end') { var k = $('kyukei'); if (k) k.innerHTML = kyukeiHtml(); }
+  if (/^ren\.y/.test(el.dataset.p)) { var y = $('yoyaku'); if (y) y.textContent = yoyakuText(); }
+  if (/^ren\.tate\./.test(el.dataset.p)) { var t = $('tot'); if (t) t.textContent = S.d.ren.tate.reduce(function(a, x){ return a + (parseInt(x.yen, 10) || 0); }, 0).toLocaleString('ja-JP') + '円'; }
+});
+
+/* ---------- はじめ ---------- */
+purgeOld();
+var saved = null; try { saved = sessionStorage.getItem('srt_t'); } catch(e){}
+if (KEY && saved) { S.token = saved; goHome(); } else render();
+})();
+</script>
+</body>
+</html>
