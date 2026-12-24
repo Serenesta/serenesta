@@ -73,6 +73,7 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid #9CC3D8;outlin
 <script>
 (function(){
 'use strict';
+var VER = '12/24-5';
 var API = window.SR_API || 'https://script.google.com/macros/s/AKfycbz_yQ2DOHFaxs_zfRAbpHLB5tP5gRtVBKsN1tZ-X4-Dfc11mMTCqlC3S4UK5RCEN78MNw/exec';
 var KEY = new URLSearchParams(location.search).get('k') || '';
 var LSKEY = 'srt_pending_' + KEY.slice(0, 8);
@@ -141,7 +142,7 @@ function flush(){
   }).finally(function(){ flushing = false; if (Object.keys(pend()).length && !failed) { clearTimeout(tmr); tmr = setTimeout(flush, 4000); } });
 }
 window.addEventListener('online', function(){ flush(); });
-document.addEventListener('visibilitychange', function(){ if (document.hidden) { clearTimeout(tmr); flush(); } });
+document.addEventListener('visibilitychange', function(){ if (document.hidden) { clearTimeout(tmr); flush(); } else checkVer(); });
 setInterval(function(){ if (Object.keys(pend()).length) flush(); }, 20000);
 
 /* ---------- 画面 ---------- */
@@ -177,7 +178,23 @@ function kidTabs(){ var d = S.d; if (d.children.length < 2) return ''; return '<
 function render(){
   var keepY = window.scrollY;
   if (S.view === 'login') vLogin(); else if (S.view === 'home') vHome(); else vEdit();
+  var mn = $('mn'), v = document.createElement('div'); v.className = 'note center'; v.id = 'ver'; v.textContent = '画面の版：' + VER; mn.appendChild(v);
+  if (S.newVer) showNew();
   if (S.keep) { window.scrollTo(0, keepY); S.keep = false; } else window.scrollTo(0, 0);
+}
+function showNew(){
+  if ($('newver')) return;
+  var e = document.createElement('div'); e.id = 'newver'; e.className = 'notice warn'; e.setAttribute('role', 'status');
+  e.innerHTML = '<b>画面の新しい版（' + esc(S.newVer) + '）があります</b>入力した内容は残ります。下のボタンで新しい版に切り替えてください。<div class="row2" style="margin-top:8px"><button class="btn p" data-a="reload">新しい版に切り替える</button></div>';
+  var mn = $('mn'); mn.insertBefore(e, mn.firstChild);
+}
+function goNew(){ clearTimeout(tmr); var go = function(){ location.replace(location.pathname + '?k=' + encodeURIComponent(KEY) + '&v=' + encodeURIComponent(S.newVer)); }; flush().then(go, go); }
+function checkVer(){
+  fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
+    var m = /var VER = '([^']+)'/.exec(t); if (!m || m[1] === VER) return;
+    S.newVer = m[1];
+    if (S.view !== 'edit') goNew(); else showNew();
+  }).catch(function(){});
 }
 function vLogin(){
   head({ h1: 'シッティングレポート', badge: 'Serenesta（テスト）', status: false }); foot(null);
@@ -400,6 +417,7 @@ function act(a, v, el){
       render();
     }).catch(function(){ S.busy = false; S.msg = '電波がつながりませんでした。もう一度お試しください。'; render(); });
   }
+  if (a === 'reload') return goNew();
   if (a === 'new') return openDraft(newDraft());
   if ((m = /^open:(.+)$/.exec(a))) {
     var pm = pend(); if (pm[m[1]]) return openDraft(pm[m[1]].draft);
@@ -474,6 +492,7 @@ document.addEventListener('input', function(ev){
 
 /* ---------- はじめ ---------- */
 purgeOld();
+checkVer();
 var saved = null; try { saved = sessionStorage.getItem('srt_t'); } catch(e){}
 if (KEY && saved) { S.token = saved; goHome(); } else render();
 })();
