@@ -55,6 +55,13 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid #9CC3D8;outlin
 .sum{display:flex;justify-content:space-between;font-weight:700;padding:8px 0}
 .center{text-align:center}
 .hide{display:none}
+.flag{background:var(--warnbg);border:1px solid var(--warnbd);border-radius:10px;padding:10px 12px;font-size:13px}
+.flag b{color:var(--warnink);display:block}
+.flag u{text-decoration-color:#B45F06;text-decoration-thickness:2px;text-underline-offset:4px}
+.flag:empty{display:none}
+.tag{font-size:11px;font-weight:700;color:var(--sub);background:#E6ECF0;padding:3px 8px;border-radius:999px;white-space:nowrap;align-self:center}
+.sumt{font-size:14px;white-space:pre-line;word-break:break-word}
+.pill{font-size:12px;font-weight:700;color:var(--okink);background:var(--okbg);padding:4px 10px;border-radius:999px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -69,7 +76,7 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid #9CC3D8;outlin
 var API = window.SR_API || 'https://script.google.com/macros/s/AKfycbz_yQ2DOHFaxs_zfRAbpHLB5tP5gRtVBKsN1tZ-X4-Dfc11mMTCqlC3S4UK5RCEN78MNw/exec';
 var KEY = new URLSearchParams(location.search).get('k') || '';
 var LSKEY = 'srt_pending_' + KEY.slice(0, 8);
-var S = { view: 'login', token: null, sitter: null, children: [], drafts: [], d: null, step: 0, kid: null, rf: null, msg: '', busy: false };
+var S = { view: 'login', token: null, sitter: null, children: [], drafts: [], reports: [], d: null, step: 0, kid: null, rf: null, msg: '', busy: false };
 var SHITEN = ['安心と感覚','気持ちの調整','自分で決める・やってみる','人との関わり','言葉とやりとり','遊び・探索・想像','体の使い方','生活のこと'];
 var TYPES = { '乳児用': ['水分・ミルク','お食事・おやつ','おむつ替え','トイレ','睡眠','検温','入浴・沐浴'], '幼児用': ['食事・水分','トイレ','おむつ替え','睡眠','検温','入浴'] };
 var PH = { '水分・ミルク': '（例）ミルク 160ml（完飲・ゲップあり）', 'お食事・おやつ': '（例）昼食　肉うどん（2/3）', '食事・水分': '（例）昼食　肉うどん（2/3）、麦茶', '入浴・沐浴': '（例）シャワーで体を流しました。', '入浴': '（例）シャワーで体を流しました。' };
@@ -149,7 +156,11 @@ function btn(t, a, p, dis){ return '<button class="btn'+(p ? ' p' : '')+'" data-
 function intent(body, rules){ var h = '<div class="intent"><b>この欄で大切にしていること</b><div>'+esc(body)+'</div>'; if (rules && rules.length) h += '<b>書き方</b><ul>'+rules.map(function(r){ return '<li>'+esc(r)+'</li>'; }).join('')+'</ul>'; return h + '</div>'; }
 function notice(t, b, kind){ return '<div class="notice '+(kind || 'warn')+'"><b>'+esc(t)+'</b>'+esc(b)+'</div>'; }
 function fld(label, path, type, note, ph, extra){ return '<div class="f"><label class="lab" for="i_'+path+'">'+esc(label)+'</label><input id="i_'+path+'" type="'+(type || 'text')+'" data-p="'+path+'" value="'+esc(getP(S.d, path))+'"'+(ph ? ' placeholder="'+esc(ph)+'"' : '')+(extra || '')+'>'+(note ? '<div class="note">'+esc(note)+'</div>' : '')+'</div>'; }
-function area(label, path, note, ph, rows){ return '<div class="f"><label class="lab" for="i_'+path+'">'+esc(label)+'</label><textarea id="i_'+path+'" data-p="'+path+'" rows="'+(rows || 4)+'"'+(ph ? ' placeholder="'+esc(ph)+'"' : '')+'>'+esc(getP(S.d, path))+'</textarea>'+(note ? '<div class="note">'+esc(note)+'</div>' : '')+'</div>'; }
+function area(label, path, note, ph, rows){ return '<div class="f"><label class="lab" for="i_'+path+'">'+esc(label)+'</label><textarea id="i_'+path+'" data-p="'+path+'" rows="'+(rows || 4)+'"'+(ph ? ' placeholder="'+esc(ph)+'"' : '')+'>'+esc(getP(S.d, path))+'</textarea>'+'<div class="flag" data-f="'+path+'">'+flagHtml(getP(S.d, path))+'</div>'+(note ? '<div class="note">'+esc(note)+'</div>' : '')+'</div>'; }
+var FLAG = /が原因|のせい|すべき/g;
+function flagList(t){ var out = [], m; t = String(t || ''); FLAG.lastIndex = 0; while ((m = FLAG.exec(t))) out.push({ i: m.index, w: m[0] }); return out; }
+function flagHtml(t){ var f = flagList(t); if (!f.length) return ''; t = String(t); return '<b>確かめてください</b>'+f.map(function(x){ var a = Math.max(0, x.i - 12), b = Math.min(t.length, x.i + x.w.length + 8); return '<div>'+(a > 0 ? '…' : '')+esc(t.slice(a, x.i))+'<u>'+esc(x.w)+'</u>'+esc(t.slice(x.i + x.w.length, b))+(b < t.length ? '…' : '')+'</div>'; }).join('')+'<div class="note">原因を決めつける言い方（〜が原因・〜のせい）や、指示の言い方（〜すべき）は避けています。保護者様が、見られたことから自分で判断できるようにするためです。見られたことに書き直せますか。\n文はアプリでは変わりません。直すか、このままにするかは、ご自身で決めてください。</div>'; }
+function flagCount(){ var d = S.d, n = 0; d.children.forEach(function(id){ var K = d.kids[id]; [K.kenko, K.hiki, K.koremade, K.jikai, K.injury.jokyo, K.injury.bui, K.injury.taio, K.injury.sonogo].concat(K.yousu.map(function(y){ return y.text; })).forEach(function(t){ n += flagList(t).length; }); }); [d.ren.hoikuen, d.ren.sonota].forEach(function(t){ n += flagList(t).length; }); return n; }
 function chips(items, on, act){ return '<div class="chips">'+items.map(function(x, i){ return '<button class="chip'+(on(x, i) ? ' on' : '')+'" data-a="'+act+'" data-v="'+esc(x)+'" aria-pressed="'+(on(x, i) ? 'true' : 'false')+'">'+esc(x)+'</button>'; }).join('')+'</div>'; }
 function kidTabs(){ var d = S.d; if (d.children.length < 2) return ''; return '<div class="chips">'+d.children.map(function(id){ return '<button class="chip'+(S.kid === id ? ' on' : '')+'" data-a="kid" data-v="'+id+'">'+esc(child(id).name)+'</button>'; }).join('')+'</div>'; }
 
@@ -177,18 +188,25 @@ function vHome(){
   var pm = pend(), loc = Object.keys(pm);
   h += '<div class="lab">下書き（自動で保存されています）</div>';
   var seen = {}, list = [];
+  var repIds = {}; S.reports.forEach(function(r){ repIds[r.id] = 1; });
   loc.forEach(function(id){ var d = pm[id].draft; seen[id] = 1; list.push({ id: id, date: d.date, children: d.children.map(function(c){ var k = child(c); return k ? k.name : ''; }).join('・'), updated: new Date(pm[id].at).toISOString(), local: true }); });
   S.drafts.forEach(function(d){ if (!seen[d.id]) list.push(d); });
+  list = list.filter(function(d){ return !repIds[d.id]; });
   if (!list.length) h += '<div class="card"><div>下書きはありません。下の「新しいレポートを書く」から始めます。</div></div>';
   list.forEach(function(d){
     h += '<div class="card"><div><b>'+esc(dateJ(d.date))+'　'+esc(d.children || 'お子様未選択')+'</b></div><div class="note">最後の保存 '+esc(dateJ(d.updated.slice(0,10)))+' '+esc(hm(d.updated))+(d.local ? '　（この端末に一時保存中。つながると自動で送ります）' : '')+'</div><div class="row2">'+btn('続きを書く', 'open:'+d.id, false)+'<button class="btn" style="flex:0 0 88px" data-a="del:'+d.id+'">消す</button></div></div>';
   });
-  h += '<div class="note">提出・過去のレポート・手本は、次の段階で使えるようになります。</div>';
+  h += '<div class="lab">提出したレポート</div>';
+  if (!S.reports.length) h += '<div class="card"><div>提出したレポートは、まだありません。</div></div>';
+  S.reports.forEach(function(r){
+    h += '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>'+esc(dateJ(r.date))+'　'+esc(r.children)+'</b><span class="pill">'+(r.redo ? '書き直し中' : '本部で確認中')+'</span></div><div class="note">'+esc(r.no)+'　最後の提出 '+esc(dateJ(r.updated.slice(0,10)))+' '+esc(hm(r.updated))+'（'+r.ver+'回目）'+(r.redo ? '\n書き直した内容は、まだ本部に届いていません。もう一度提出すると届きます。' : '\n本部の確認が済むまでは、開いて書き直せます。')+'</div><div class="row2">'+btn(r.redo ? '書き直しを続ける' : '開いて直す', 'open:'+r.id, false)+'</div></div>';
+  });
+  h += '<div class="note">過去のレポートの一覧と手本は、次の段階で使えるようになります。</div>';
   $('mn').innerHTML = h;
   foot([btn('新しいレポートを書く', 'new', true)]);
 }
 function newDraft(){
-  return { id: uid(), rev: 0, children: [], date: today(), start: '', end: '', weather: '', place: '', kids: {}, ren: { hoikuen: '', tate: [], azukari: false, yd: '', ys: '', ye: '', sonota: '' }, hon: { daitai: 'いいえ', iki: '', kaeri: '', photo: '', moushi: '', hogosha: '', kyukeiNG: false } };
+  return { id: uid(), rev: 0, children: [], date: today(), start: '', end: '', weather: '', place: '', kids: {}, ren: { hoikuen: '', tate: [], azukari: false, yd: '', ys: '', ye: '', sonota: '' }, hon: { daitai: '', iki: '', kaeri: '', photo: '', moushi: '', hogosha: '', kyukeiNG: false } };
 }
 function ensureKid(id){ var d = S.d; if (!d.kids[id]) d.kids[id] = { rec: [], kenko: '', hiki: '', injury: { on: false, time: '', jokyo: '', bui: '', taio: '', sonogo: '' }, katsudo: [], yousu: [{ id: uid(), text: '' }], shiten: '', koremade: '', jikai: '' }; }
 function hours(){ var d = S.d; if (!d.start || !d.end) return null; var a = d.start.split(':'), b = d.end.split(':'), m = (+b[0]*60 + +b[1]) - (+a[0]*60 + +a[1]); if (m <= 0) m += 1440; return m / 60; }
@@ -203,7 +221,8 @@ function recText(r){
 }
 function vEdit(){
   var d = S.d, st = S.step, h = '';
-  head({ h1: (st === 0 ? 'はじめに' : STEPS[st]), back: st === 0 ? ['一覧へ', 'home'] : ['前へ', 'prev'], step: st });
+  head({ h1: (st === 0 ? 'はじめに' : st === 6 ? '内容の確認' : STEPS[st]), back: st === 0 ? ['一覧へ', 'home'] : ['前へ', 'prev'], step: Math.min(st, 5) });
+  if (S.errs && S.errs.length && st < 6) h += '<div class="notice warn" role="alert"><b>提出の前に、次の所を入れてください</b>'+S.errs.map(function(e){ return '<div>・'+esc(e)+'</div>'; }).join('')+'</div>';
   if (st > 0 && st < 5) h += kidTabs();
   var k = S.kid, kp = 'kids.' + k, K = d.kids[k], C = k ? child(k) : null;
   if (st === 0) {
@@ -230,14 +249,15 @@ function vEdit(){
     h += '</div>';
     h += area('お引き渡し時の様子', kp+'.hiki', '実際にお引き渡しした時刻・場所・どなたへ、を書きます。鼻水やお怪我など、気になる点があれば必ず書きます。');
   } else if (st === 2) {
-    h += intent('一日の流れを、ひと目で追うための欄です。保護者様はまずここで「いつ・どこで・何をしたか」をつかみ、様子は3の欄で読みます。', ['移動と遊び、引き継ぎを、時刻と一緒に1行ずつ書きます。','遊びは、場所が変わるごとに短く1行で書きます。遊びの中身やお子様の言葉は、3の欄に書きます。','短い言い切りでかまいません（例：入眠、おむつ替え）。']);
-    h += '<div class="card">'+(K.katsudo.length ? K.katsudo.map(function(l, i){ return '<div class="rec"><input type="time" style="width:112px;flex-shrink:0" aria-label="時刻" data-p="'+kp+'.katsudo.'+i+'.time" value="'+esc(l.time)+'"><input type="text" aria-label="したこと" data-p="'+kp+'.katsudo.'+i+'.text" value="'+esc(l.text)+'" placeholder="（例）公園に到着、遊具で遊ぶ"><button data-a="kdel:'+l.id+'">消す</button></div>'; }).join('') : '<div class="note">まだ行はありません。</div>')+'</div>';
+    h += intent('一日の流れを、ひと目で追うための欄です。保護者様はまずここで「いつ・どこで・何をしたか」をつかみ、様子は3の欄で読みます。', ['1で入れた記録は、自動で並んでいます。移動と遊び、引き継ぎの行を足してください。','遊びは、場所が変わるごとに短く1行で書きます。遊びの中身やお子様の言葉は、3の欄に書きます。','短い言い切りでかまいません（例：入眠、おむつ替え）。']);
+    if (syncAuto(K)) dirty();
+    h += '<div class="card">'+(K.katsudo.length ? K.katsudo.map(function(l, i){ return '<div class="rec"><input type="time" style="width:112px;flex-shrink:0" aria-label="時刻" data-p="'+kp+'.katsudo.'+i+'.time" value="'+esc(l.time)+'"><input type="text" aria-label="したこと" data-p="'+kp+'.katsudo.'+i+'.text" value="'+esc(l.text)+'" placeholder="（例）公園に到着、遊具で遊ぶ">'+(l.auto ? '<span class="tag">自動</span>' : '')+'<button data-a="kdel:'+l.id+'">消す</button></div>'; }).join('') : '<div class="note">まだ行はありません。</div>')+'</div>';
     h += '<div class="row2">'+btn('＋ 行を足す', 'kadd', false)+btn('時刻の順に並べる', 'ksort', false)+'</div>';
-    h += '<div class="note">1で入れた記録を自動で並べる機能は、次の段階で入ります。今は、行を足して書いてください。</div>';
+    h += notice('1で入れた記録は、自動で並んでいます', '「自動」の行には、時刻と名前（おむつ替え・睡眠など）だけが入ります。量や様子は写りません。同じことを2回書かなくてよいようにするためです。言葉は直せます。移動と遊び、引き継ぎの行を足してください。', 'ok');
   } else if (st === 3) {
     h += intent('保護者様はその場にいないため、レポートの言葉だけでお子様の一日を思い浮かべます。読んで場面が浮かび、安心できるように、見られた姿をそのまま書きます。', ['場面ごとに分けて書きます。1つの場面は「どこで・何をして・どんな言葉や表情だったか」です。','お子様の言葉はひらがなで書きます（カタカナの言葉はカタカナのまま）。声がそのまま聞こえるように伝えるためです。','「上手にできました」のような評価ではなく、したことを書きます。受け取り方は、保護者様にお任せするためです。','お子様の動作は「〜していました」と書きます。保護者様の動作には敬語を使います。','保護者様から気がかりを伺っているときは、それに関わる場面を必ず入れます。']);
     h += notice('気持ちが崩れた場面を書くとき', 'その場では心配のない様子でも、言葉が強いと、保護者様は実際より大きく受け取ることがあります。1か所程度に絞り、控えめな言い方で、そのあとの様子まで書きます。うそは書きません。お怪我や体調は、必ず事実で書きます。\n迷ったときは「保護者様がこの文を読んだら、どんな場面を思い浮かべるか」で考えます。', 'ok');
-    K.yousu.forEach(function(s, i){ h += '<div class="f"><div style="display:flex;justify-content:space-between;align-items:center"><label class="lab" for="i_'+kp+'.yousu.'+i+'.text">場面 '+(i+1)+'</label>'+(K.yousu.length > 1 ? '<button class="link" style="padding:4px 0" data-a="ydel:'+s.id+'">この場面を消す</button>' : '')+'</div><textarea id="i_'+kp+'.yousu.'+i+'.text" rows="5" data-p="'+kp+'.yousu.'+i+'.text">'+esc(s.text)+'</textarea></div>'; });
+    K.yousu.forEach(function(s, i){ h += '<div class="f"><div style="display:flex;justify-content:space-between;align-items:center"><label class="lab" for="i_'+kp+'.yousu.'+i+'.text">場面 '+(i+1)+'</label>'+(K.yousu.length > 1 ? '<button class="link" style="padding:4px 0" data-a="ydel:'+s.id+'">この場面を消す</button>' : '')+'</div><textarea id="i_'+kp+'.yousu.'+i+'.text" rows="5" data-p="'+kp+'.yousu.'+i+'.text">'+esc(s.text)+'</textarea><div class="flag" data-f="'+kp+'.yousu.'+i+'.text">'+flagHtml(s.text)+'</div></div>'; });
     h += '<div class="row2">'+btn('＋ 場面を足す', 'yadd', false)+'</div>';
     h += '<div class="note">入力のたびに保存されます。アプリを閉じても、電波が切れても、続きから書けます。</div>';
   } else if (st === 4) {
@@ -254,10 +274,72 @@ function vEdit(){
     h += area('そのほかのご連絡（あれば）', 'ren.sonota', null, null, 3);
     h += '<div class="lab">本部へ提出する欄（保護者様には表示されません）</div>';
     h += '<div class="card"><div class="f"><div class="lab">代替訪問</div>'+chips(['いいえ','はい'], function(x){ return d.hon.daitai === x; }, 'daitai')+'</div>'+fld('利用駅（行き）', 'hon.iki', 'text', null, '（例）〇〇→△△')+fld('利用駅（帰り）', 'hon.kaeri', 'text', '乗った駅→降りた駅を書きます。電車・バスを使わない日は「なし」と書きます。交通費を正しく精算するためです。', '（例）△△→〇〇')+'<div class="f"><div class="lab">写真</div>'+chips(['削除済み','写真送付なし'], function(x){ return d.hon.photo === x; }, 'photo')+'</div>'+area('次に入るシッターへの申し送り（あれば）', 'hon.moushi', null, null, 3)+area('保護者様から（前回のレポートへのご返信があれば転記）', 'hon.hogosha', null, null, 3)+'</div>';
-    h += notice('テスト用の画面です', '提出は、次の段階で使えるようになります。ここまでの入力は、下書きとして保存されています。', 'ok');
+    h += '<div class="note">提出したあとも、本部の確認が済むまでは書き直せます。</div>';
   }
+  if (st === 6) h = confirmHtml();
   $('mn').innerHTML = h;
-  foot(st < 5 ? [btn('あとで続ける', 'home', false), btn('次へ', 'next', true)] : [btn('一覧へ戻る', 'home', true)]);
+  foot(st < 5 ? [btn('あとで続ける', 'home', false), btn('次へ', 'next', true)] : st === 5 ? [btn('あとで続ける', 'home', false), btn('内容を確かめる', 'check', true)] : [btn('戻って直す', 'prev', false), btn('本部へ提出する', 'submit', true, S.busy)]);
+}
+function syncAuto(K){
+  var before = JSON.stringify(K.katsudo), off = K.autoOff || [], ids = {};
+  K.rec.forEach(function(r){
+    if (r.type === '検温' || off.indexOf(r.id) >= 0) return;
+    ids[r.id] = 1;
+    var label = r.type === '睡眠' ? '入眠' + (r.end ? '（' + r.end.replace(/^0/, '') + 'まで）' : '') : r.type;
+    var l = K.katsudo.filter(function(x){ return x.auto === r.id; })[0];
+    if (l) { l.time = r.time; if (!l.edited) l.text = label; } else K.katsudo.push({ id: uid(), time: r.time, text: label, auto: r.id });
+  });
+  K.katsudo = K.katsudo.filter(function(l){ return !l.auto || ids[l.auto]; });
+  K.katsudo.sort(function(x, y){ return (x.time || '99') < (y.time || '99') ? -1 : (x.time || '99') > (y.time || '99') ? 1 : 0; });
+  return JSON.stringify(K.katsudo) !== before;
+}
+function validate(){
+  var d = S.d, e = [], t = function(v){ return String(v || '').trim(); };
+  if (!d.children.length) e.push('はじめに：お子様');
+  if (!d.date) e.push('はじめに：訪問日');
+  if (!d.start || !d.end) e.push('はじめに：保育時間');
+  else if (d.end <= d.start) e.push('はじめに：終了の時刻が、開始より前になっています。日をまたぐお預かりは、本部へご連絡ください（勤務の記録を、本部が2行に分けて入れる決まりのためです）');
+  if (!t(d.weather)) e.push('はじめに：お天気');
+  if (!t(d.place)) e.push('はじめに：保育場所');
+  d.children.forEach(function(id){
+    var K = d.kids[id], n = d.children.length > 1 ? child(id).name + '　' : '';
+    if (!t(K.kenko)) e.push(n + '1 健康と生活：健康状態・機嫌');
+    if (K.rec.some(function(r){ return r.type === '睡眠' && !r.flag; })) e.push(n + '1 健康と生活：睡眠の記録があります。睡眠チェックを選んでください（睡眠の記録の「直す」から）');
+    if (K.injury.on && !(t(K.injury.time) && t(K.injury.jokyo) && t(K.injury.bui) && t(K.injury.taio) && t(K.injury.sonogo))) e.push(n + '1 健康と生活：お怪我のご報告の5つの欄');
+    if (!t(K.hiki)) e.push(n + '1 健康と生活：お引き渡し時の様子');
+    syncAuto(K);
+    if (!K.katsudo.some(function(l){ return t(l.text); })) e.push(n + '2 活動の記録');
+    if (!K.yousu.some(function(y){ return t(y.text); })) e.push(n + '3 お子様のご様子');
+    if (!K.shiten) e.push(n + '4：今日の育ちの視点');
+    if (!t(K.koremade)) e.push(n + '4：これまでの姿');
+    if (!t(K.jikai)) e.push(n + '4：次回の関わり');
+  });
+  if (!d.hon.daitai) e.push('5 本部へ提出する欄：代替訪問');
+  if (!t(d.hon.iki) || !t(d.hon.kaeri)) e.push('5 本部へ提出する欄：利用駅（行き・帰り）。電車・バスを使わない日は「なし」');
+  if (!d.hon.photo) e.push('5 本部へ提出する欄：写真');
+  return e;
+}
+function confirmHtml(){
+  var d = S.d, h = '', hh = hours(), fc = flagCount();
+  h += notice('提出の前に、読み返してください', '保護者様にお届けする前に、本部が確認します。直したい所があれば「戻って直す」で戻れます。', 'ok');
+  if (fc) h += notice('お知らせ（このままでも提出できます）', '確かめてほしい言い方が ' + fc + ' か所あります。それぞれの欄の下に出ています。');
+  var top = dateJ(d.date) + '　' + d.start.replace(/^0/, '') + '〜' + d.end.replace(/^0/, '') + '\nお天気：' + d.weather + '\n保育場所：' + d.place;
+  if (S.sitter.kind === '雇用' && hh != null) top += '\n休憩：' + (hh > 6 ? '60分（自動）' + (d.hon.kyukeiNG ? '　「取れませんでした」を本部に知らせます' : '') : '0分（自動）');
+  h += '<div class="card"><div class="lab">はじめに</div><div class="sumt">' + esc(top) + '</div></div>';
+  d.children.forEach(function(id){
+    var K = d.kids[id], C = child(id), x;
+    x = K.rec.slice().sort(function(a,b){ return a.time < b.time ? -1 : 1; }).map(function(r){ return r.time.replace(/^0/, '') + ' ' + recText(r); }).join('\n');
+    x += (x ? '\n' : '') + '健康状態・機嫌：' + K.kenko + (K.injury.on ? '\nお怪我：' + K.injury.time + ' ' + K.injury.jokyo + '／' + K.injury.bui + '／' + K.injury.taio + '／' + K.injury.sonogo : '') + '\nお引き渡し：' + K.hiki;
+    h += '<div class="card"><div><b>' + esc(C.name) + '</b></div><div class="lab">1 健康と生活</div><div class="sumt">' + esc(x) + '</div><div class="lab">2 活動の記録</div><div class="sumt">' + esc(K.katsudo.filter(function(l){ return String(l.text).trim(); }).map(function(l){ return '・' + (l.time ? l.time.replace(/^0/, '') + ' ' : '') + l.text; }).join('\n')) + '</div><div class="lab">3 お子様のご様子</div><div class="sumt">' + esc(K.yousu.filter(function(y){ return String(y.text).trim(); }).map(function(y){ return '・' + y.text; }).join('\n')) + '</div><div class="lab">4 成長の記録と次の関わり</div><div class="sumt">' + esc('視点：' + K.shiten + '\nこれまでの姿：' + K.koremade + '\n次回の関わり：' + K.jikai) + '</div></div>';
+  });
+  var r = d.ren, L = [];
+  if (String(r.hoikuen).trim()) L.push('保育園より：' + r.hoikuen);
+  var tt = r.tate.filter(function(t){ return String(t.item).trim() || t.yen; });
+  if (tt.length) L.push('立替：' + tt.map(function(t){ return t.item + ' ' + (parseInt(t.yen, 10) || 0).toLocaleString('ja-JP') + '円'; }).join('、') + '　合計 ' + tt.reduce(function(a, t){ return a + (parseInt(t.yen, 10) || 0); }, 0).toLocaleString('ja-JP') + '円' + (r.azukari ? '（お預かりしたお金からお支払いしました）' : ''));
+  if (r.yd && r.ys && r.ye) L.push(yoyakuText());
+  if (String(r.sonota).trim()) L.push(r.sonota);
+  h += '<div class="card"><div class="lab">5 ご家庭へのご連絡</div><div class="sumt">' + esc(L.join('\n') || '（なし）') + '</div><div class="lab">本部へ提出する欄</div><div class="sumt">' + esc('代替訪問：' + d.hon.daitai + '\n利用駅：' + d.hon.iki + '／' + d.hon.kaeri + '\n写真：' + d.hon.photo + (String(d.hon.moushi).trim() ? '\n申し送り：' + d.hon.moushi : '') + (String(d.hon.hogosha).trim() ? '\n保護者様から：' + d.hon.hogosha : '')) + '</div></div>';
+  return h;
 }
 function kyukeiHtml(){
   var hh = hours(); if (hh == null || S.sitter.kind !== '雇用') return '';
@@ -288,14 +370,14 @@ function recForm(){
 
 /* ---------- 操作 ---------- */
 function goHome(){
-  clearTimeout(tmr); S.d = null; S.rf = null; S.view = 'home';
+  clearTimeout(tmr); S.d = null; S.rf = null; S.errs = null; S.view = 'home';
   return flush().then(function(){ return api({ action: 'home', token: S.token }); }).then(function(r){
-    if (r.ok) { S.sitter = r.sitter; S.children = r.children; S.drafts = r.drafts; }
+    if (r.ok) { S.sitter = r.sitter; S.children = r.children; S.drafts = r.drafts; S.reports = r.reports || []; }
     else { S.token = null; try { sessionStorage.removeItem('srt_t'); } catch(e){} S.view = 'login'; if (r.code !== 'auth') S.msg = '一覧を開けませんでした。もう一度お試しください。'; }
     render();
   }).catch(function(){ S.msg = '電波がないため、一覧を新しくできませんでした。'; if (S.sitter) render(); else { S.view = 'login'; S.msg = '電波がつながってから、もう一度開いてください。'; render(); } });
 }
-function openDraft(d){ S.d = d; S.view = 'edit'; S.step = 0; S.rf = null; d.children.forEach(ensureKid); S.kid = d.children[0] || null; setStatus(''); render(); }
+function openDraft(d){ S.d = d; S.view = 'edit'; S.step = 0; S.rf = null; S.errs = null; d.children.forEach(ensureKid); S.kid = d.children[0] || null; setStatus(''); render(); }
 function act(a, v, el){
   var d = S.d, K = d && S.kid ? d.kids[S.kid] : null, m;
   if (a === 'login') {
@@ -325,6 +407,19 @@ function act(a, v, el){
     if (S.step === 0) dirty();
     S.step++; S.rf = null; return render();
   }
+  if (a === 'check') { S.errs = validate(); if (S.errs.length) return render(); S.errs = null; S.step = 6; return render(); }
+  if (a === 'submit') {
+    S.errs = validate(); if (S.errs.length) { S.step = 5; return render(); }
+    S.busy = true; render(); clearTimeout(tmr);
+    var sent = S.d, rev = sent.rev;
+    return api({ action: 'submit', token: S.token, draft: sent }).then(function(r){
+      S.busy = false;
+      if (r.ok) { var cur = pend(); if (cur[sent.id] && cur[sent.id].draft.rev === rev) { delete cur[sent.id]; pendSave(cur); } S.msg = '提出しました（' + r.no + '・' + r.ver + '回目）。本部の確認が済むまでは、開いて書き直せます。'; return goHome(); }
+      if (r.code === 'auth') { S.token = null; S.view = 'login'; S.msg = '時間がたったため、もう一度暗証番号を入れてください。入力した内容は残っています。'; return render(); }
+      S.errs = [r.code === 'invalid' && r.why === 'overnight' ? '終了の時刻が、開始より前になっています。日をまたぐお預かりは、本部へご連絡ください' : r.code === 'closed' ? 'このレポートは本部の確認が済んでいるため、書き直せません。本部へご連絡ください' : r.code === 'stale' ? 'ほかの端末で、より新しい内容が保存されています。一覧から開き直してください' : '提出できませんでした。もう一度お試しください（' + r.code + '）'];
+      S.step = 5; render();
+    }).catch(function(){ S.busy = false; S.errs = ['電波がつながらず、提出できませんでした。入力した内容は残っています。つながってから、もう一度「本部へ提出する」を押してください']; S.step = 5; render(); });
+  }
   if (a === 'kid') { S.kid = v; S.rf = null; S.keep = true; return render(); }
   S.keep = true;
   if (a === 'pick') { var i = d.children.indexOf(v); if (i >= 0) d.children.splice(i, 1); else { d.children.push(v); ensureKid(v); } S.kid = d.children[0] || null; dirty(); return render(); }
@@ -341,7 +436,7 @@ function act(a, v, el){
   if (a === 'injury') { K.injury.on = v === 'あり'; dirty(); return render(); }
   if (a === 'kadd') { K.katsudo.push({ id: uid(), time: '', text: '' }); dirty(); return render(); }
   if (a === 'ksort') { K.katsudo.sort(function(x, y){ return (x.time || '99') < (y.time || '99') ? -1 : (x.time || '99') > (y.time || '99') ? 1 : 0; }); dirty(); return render(); }
-  if ((m = /^kdel:(.+)$/.exec(a))) { K.katsudo = K.katsudo.filter(function(x){ return x.id !== m[1]; }); dirty(); return render(); }
+  if ((m = /^kdel:(.+)$/.exec(a))) { var gone = K.katsudo.filter(function(x){ return x.id === m[1]; })[0]; if (gone && gone.auto) { K.autoOff = K.autoOff || []; K.autoOff.push(gone.auto); } K.katsudo = K.katsudo.filter(function(x){ return x.id !== m[1]; }); dirty(); return render(); }
   if (a === 'yadd') { K.yousu.push({ id: uid(), text: '' }); dirty(); return render(); }
   if ((m = /^ydel:(.+)$/.exec(a))) { K.yousu = K.yousu.filter(function(x){ return x.id !== m[1]; }); dirty(); return render(); }
   if (a === 'shiten') { K.shiten = K.shiten === v ? '' : v; dirty(); return render(); }
@@ -359,6 +454,8 @@ document.addEventListener('input', function(ev){
   if (el.dataset.r) { S.rf[el.dataset.r] = el.value; return; }
   if (!el.dataset.p || !S.d) return;
   setP(S.d, el.dataset.p, el.value); dirty();
+  var km = /^(kids\.[^.]+\.katsudo\.\d+)\.text$/.exec(el.dataset.p); if (km) { var ln = getP(S.d, km[1]); if (ln && ln.auto) ln.edited = true; }
+  var fb = document.querySelector('.flag[data-f="' + el.dataset.p + '"]'); if (fb) fb.innerHTML = flagHtml(el.value);
   if (el.dataset.p === 'start' || el.dataset.p === 'end') { var k = $('kyukei'); if (k) k.innerHTML = kyukeiHtml(); }
   if (/^ren\.y/.test(el.dataset.p)) { var y = $('yoyaku'); if (y) y.textContent = yoyakuText(); }
   if (/^ren\.tate\./.test(el.dataset.p)) { var t = $('tot'); if (t) t.textContent = S.d.ren.tate.reduce(function(a, x){ return a + (parseInt(x.yen, 10) || 0); }, 0).toLocaleString('ja-JP') + '円'; }
