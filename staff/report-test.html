@@ -214,7 +214,7 @@ function vEdit(){
     h += fld('訪問日', 'date', 'date');
     h += '<div class="f"><div class="lab">保育時間（ご予約の時刻）</div><div class="row2"><input type="time" data-p="start" aria-label="開始" value="'+esc(d.start)+'"><input type="time" data-p="end" aria-label="終了" value="'+esc(d.end)+'"></div><div class="note">ご予約の時刻を入れます。請求と勤務の記録は、この時刻をもとにします。実際にお引き渡しした時刻は、1の「お引き渡し時の様子」に書きます。</div></div>';
     h += '<div id="kyukei">'+kyukeiHtml()+'</div>';
-    h += '<div class="f"><div class="lab">お天気</div>'+chips(['はれ','くもり','あめ','ゆき'], function(x){ return d.weather === x; }, 'weather')+'</div>';
+    h += fld('お天気', 'weather', 'text', null, '（例）はれ のち くもり');
     h += fld('保育場所', 'place', 'text', '移動した順に「→」でつなぎます。', '（例）ご自宅→公園→ご自宅');
   } else if (st === 1) {
     h += intent('保護者様がご帰宅後に、次のミルクやお食事、おむつ替え、寝かしつけを判断するための記録です。時刻と量を、事実で残します。', ['おむつ替えは、そのたびに尿のみか便かを選びます。お腹の調子を保護者様が判断できるようにするためです。','睡眠は、どこで・どう眠ったかを添えます。ご帰宅後の寝かしつけを考えやすくするためです。','食事は「メニュー名（内訳と食べた量）」の形で書きます。何をどのくらい食べたかが、ひと目で分かるようにするためです。']);
@@ -328,7 +328,6 @@ function act(a, v, el){
   if (a === 'kid') { S.kid = v; S.rf = null; S.keep = true; return render(); }
   S.keep = true;
   if (a === 'pick') { var i = d.children.indexOf(v); if (i >= 0) d.children.splice(i, 1); else { d.children.push(v); ensureKid(v); } S.kid = d.children[0] || null; dirty(); return render(); }
-  if (a === 'weather') { d.weather = d.weather === v ? '' : v; dirty(); return render(); }
   if (a === 'kyukei') { d.hon.kyukeiNG = !d.hon.kyukeiNG; dirty(); return render(); }
   if (a === 'rtype') { S.rf = (S.rf && S.rf.type === v && !S.rf.id) ? null : { type: v, time: nowHM(), a: '', b: '', c: '', flag: false, memo: '', end: '' }; render(); var f = $('rf'); if (f) f.scrollIntoView({ block: 'center' }); return; }
   if (a === 'ra') { S.rf.a = v; return render(); }
