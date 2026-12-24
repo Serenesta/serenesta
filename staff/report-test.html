@@ -161,6 +161,16 @@ var FLAG = /が原因|のせい|すべき/g;
 function flagList(t){ var out = [], m; t = String(t || ''); FLAG.lastIndex = 0; while ((m = FLAG.exec(t))) out.push({ i: m.index, w: m[0] }); return out; }
 function flagHtml(t){ var f = flagList(t); if (!f.length) return ''; t = String(t); return '<b>確かめてください</b>'+f.map(function(x){ var a = Math.max(0, x.i - 12), b = Math.min(t.length, x.i + x.w.length + 8); return '<div>'+(a > 0 ? '…' : '')+esc(t.slice(a, x.i))+'<u>'+esc(x.w)+'</u>'+esc(t.slice(x.i + x.w.length, b))+(b < t.length ? '…' : '')+'</div>'; }).join('')+'<div class="note">原因を決めつける言い方（〜が原因・〜のせい）や、指示の言い方（〜すべき）は避けています。保護者様が、見られたことから自分で判断できるようにするためです。見られたことに書き直せますか。\n文はアプリでは変わりません。直すか、このままにするかは、ご自身で決めてください。</div>'; }
 function flagCount(){ var d = S.d, n = 0; d.children.forEach(function(id){ var K = d.kids[id]; [K.kenko, K.hiki, K.koremade, K.jikai, K.injury.jokyo, K.injury.bui, K.injury.taio, K.injury.sonogo].concat(K.yousu.map(function(y){ return y.text; })).forEach(function(t){ n += flagList(t).length; }); }); [d.ren.hoikuen, d.ren.sonota].forEach(function(t){ n += flagList(t).length; }); return n; }
+function flagItems(){
+  var d = S.d, out = [], many = d.children.length > 1;
+  function add(step, kid, label, t){ flagList(t).forEach(function(x){ var a = Math.max(0, x.i - 14), b = Math.min(String(t).length, x.i + x.w.length + 10); out.push({ step: step, kid: kid, label: (many && kid ? child(kid).name + '　' : '') + label, pre: (a > 0 ? '…' : '') + String(t).slice(a, x.i), w: x.w, post: String(t).slice(x.i + x.w.length, b) + (b < String(t).length ? '…' : '') }); }); }
+  d.children.forEach(function(id){ var K = d.kids[id];
+    add(1, id, '1 健康と生活「健康状態・機嫌」', K.kenko); add(1, id, '1 健康と生活「お怪我のご報告」', [K.injury.jokyo, K.injury.bui, K.injury.taio, K.injury.sonogo].join('　')); add(1, id, '1 健康と生活「お引き渡し時の様子」', K.hiki);
+    K.yousu.forEach(function(y, i){ add(3, id, '3 お子様のご様子「場面 ' + (i + 1) + '」', y.text); });
+    add(4, id, '4「これまでの姿」', K.koremade); add(4, id, '4「次回の関わり」', K.jikai); });
+  add(5, null, '5「保育園からの引き継ぎ」', d.ren.hoikuen); add(5, null, '5「そのほかのご連絡」', d.ren.sonota);
+  return out;
+}
 function chips(items, on, act){ return '<div class="chips">'+items.map(function(x, i){ return '<button class="chip'+(on(x, i) ? ' on' : '')+'" data-a="'+act+'" data-v="'+esc(x)+'" aria-pressed="'+(on(x, i) ? 'true' : 'false')+'">'+esc(x)+'</button>'; }).join('')+'</div>'; }
 function kidTabs(){ var d = S.d; if (d.children.length < 2) return ''; return '<div class="chips">'+d.children.map(function(id){ return '<button class="chip'+(S.kid === id ? ' on' : '')+'" data-a="kid" data-v="'+id+'">'+esc(child(id).name)+'</button>'; }).join('')+'</div>'; }
 
@@ -320,9 +330,9 @@ function validate(){
   return e;
 }
 function confirmHtml(){
-  var d = S.d, h = '', hh = hours(), fc = flagCount();
+  var d = S.d, h = '', hh = hours(), fl = flagItems();
   h += notice('提出の前に、読み返してください', '保護者様にお届けする前に、本部が確認します。直したい所があれば「戻って直す」で戻れます。', 'ok');
-  if (fc) h += notice('お知らせ（このままでも提出できます）', '確かめてほしい言い方が ' + fc + ' か所あります。それぞれの欄の下に出ています。');
+  if (fl.length) h += '<div class="notice warn"><b>言い方を確かめてほしい所が、' + fl.length + ' か所あります</b>下線の言葉は、原因を決めつける言い方（〜が原因・〜のせい）や、指示の言い方（〜すべき）です。保護者様が、見られたことから自分で判断できるように、避けています。\n直すときは、下の「この欄を直す」を押してください。このまま提出することもできます。' + fl.map(function(f){ return '<div class="card" style="margin-top:10px"><div class="lab">' + esc(f.label) + '</div><div class="flag" style="background:none;border:0;padding:0;font-size:14px">' + esc(f.pre) + '<u>' + esc(f.w) + '</u>' + esc(f.post) + '</div><div class="row2">' + '<button class="btn" data-a="goto:' + f.step + ':' + (f.kid || '') + '">この欄を直す</button></div></div>'; }).join('') + '</div>';
   var top = dateJ(d.date) + '　' + d.start.replace(/^0/, '') + '〜' + d.end.replace(/^0/, '') + '\nお天気：' + d.weather + '\n保育場所：' + d.place;
   if (S.sitter.kind === '雇用' && hh != null) top += '\n休憩：' + (hh > 6 ? '60分（自動）' + (d.hon.kyukeiNG ? '　「取れませんでした」を本部に知らせます' : '') : '0分（自動）');
   h += '<div class="card"><div class="lab">はじめに</div><div class="sumt">' + esc(top) + '</div></div>';
@@ -407,6 +417,7 @@ function act(a, v, el){
     if (S.step === 0) dirty();
     S.step++; S.rf = null; return render();
   }
+  if ((m = /^goto:(\d):(.*)$/.exec(a))) { S.step = +m[1]; if (m[2]) S.kid = m[2]; S.rf = null; return render(); }
   if (a === 'check') { S.errs = validate(); if (S.errs.length) return render(); S.errs = null; S.step = 6; return render(); }
   if (a === 'submit') {
     S.errs = validate(); if (S.errs.length) { S.step = 5; return render(); }
