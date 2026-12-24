@@ -78,7 +78,7 @@ a.btn{text-decoration:none}
 <script>
 (function(){
 'use strict';
-var VER = '12/25-1';
+var VER = '12/26-1';
 var HQ = false, HQV = {}, hqAct = null, hqStart = null, hqTehonConfirm = null, V2 = {};
 var API = window.SR_API || 'https://script.google.com/macros/s/AKfycbz_yQ2DOHFaxs_zfRAbpHLB5tP5gRtVBKsN1tZ-X4-Dfc11mMTCqlC3S4UK5RCEN78MNw/exec';
 var KEY = new URLSearchParams(location.search).get('k') || '';
@@ -255,10 +255,11 @@ function vHome(){
   foot([btn('新しいレポートを書く', 'new', true)]);
 }
 function newDraft(){
-  return { id: uid(), rev: 0, children: [], date: today(), start: '', end: '', weather: '', place: '', kids: {}, ren: { hoikuen: '', tate: [], azukari: false, yd: '', ys: '', ye: '', sonota: '' }, hon: { daitai: '', iki: '', kaeri: '', photo: '', moushi: '', hogosha: '', kyukeiNG: false } };
+  return { id: uid(), rev: 0, children: [], date: today(), start: '', end: '', start2: '', end2: '', weather: '', place: '', kids: {}, ren: { hoikuen: '', tate: [], azukari: false, yd: '', ys: '', ye: '', sonota: '' }, hon: { daitai: '', iki: '', kaeri: '', photo: '', moushi: '', hogosha: '', kyukeiNG: false } };
 }
 function ensureKid(id){ var d = S.d; if (!d.kids[id]) d.kids[id] = { rec: [], kenko: '', hiki: '', injury: { on: false, time: '', jokyo: '', bui: '', taio: '', sonogo: '' }, katsudo: [], yousu: [{ id: uid(), text: '' }], shiten: '', koremade: '', jikai: '' }; }
-function hours(){ var d = S.d; if (!d.start || !d.end) return null; var a = d.start.split(':'), b = d.end.split(':'), m = (+b[0]*60 + +b[1]) - (+a[0]*60 + +a[1]); if (m <= 0) m += 1440; return m / 60; }
+function hours(){ var d = S.d; if (!d.start || !d.end) return null; var a = d.start.split(':'), b = d.end.split(':'), m = (+b[0]*60 + +b[1]) - (+a[0]*60 + +a[1]); if (m <= 0) m += 1440; if (d.start2 && d.end2) { var a2 = d.start2.split(':'), b2 = d.end2.split(':'), m2 = (+b2[0]*60 + +b2[1]) - (+a2[0]*60 + +a2[1]); if (m2 > m) m = m2; } return m / 60; }
+function timeText(d){ var z = function(v){ return String(v || '').replace(/^0/, ''); }; return z(d.start) + '〜' + z(d.end) + (d.start2 && d.end2 ? '、' + z(d.start2) + '〜' + z(d.end2) : ''); }
 function recText(r){
   var x = r.type;
   if (r.type === 'おむつ替え') { x += '　' + (r.a === '便あり' ? ((r.b || '便') + (r.c ? '・量は' + r.c : '')) : (r.a || '')); if (r.flag) x += '／便座に座りました'; }
@@ -587,6 +588,8 @@ function vEdit(){
     h += '<div class="note">ご家庭の名前や番号は、画面に出ません。お名前は、レポートに書く表記で入ります。打つ必要はありません。\n同じご家庭のごきょうだいは、一緒に選べます。乳児用・幼児用の様式は、お子様に合わせて自動で切り替わります。</div>';
     h += fld('訪問日', 'date', 'date');
     h += '<div class="f"><div class="lab">保育時間（ご予約の時刻）</div><div class="row2"><input type="time" data-p="start" aria-label="開始" value="'+esc(d.start)+'"><input type="time" data-p="end" aria-label="終了" value="'+esc(d.end)+'"></div><div class="note">ご予約の時刻を入れます。請求と勤務の記録は、この時刻をもとにします。実際にお引き渡しした時刻は、1の「お引き渡し時の様子」に書きます。</div></div>';
+    if (d.start2 || d.end2 || S.slot2) h += '<div class="f"><div class="lab">2つ目の時間帯（同じ日にもう一度お預かりした日）</div><div class="row2"><input type="time" data-p="start2" aria-label="2つ目の開始" value="'+esc(d.start2 || '')+'"><input type="time" data-p="end2" aria-label="2つ目の終了" value="'+esc(d.end2 || '')+'"></div><div class="note">いったん帰らずに近くで待ち、交通費が1回分の日に使います。レポートは1つにまとめ、勤務の時間は2つの時間帯の分が記録されます。いったん帰って出直した日（交通費が2回分の日）は、ここは使わず、訪問ごとにレポートを1つずつ出してください。</div><div class="row2">'+btn('2つ目の時間帯を消す', 'slot2del', false)+'</div></div>';
+    else h += '<div class="row2">'+btn('＋ 同じ日の2つ目の時間帯を足す', 'slot2add', false)+'</div>';
     h += '<div id="kyukei">'+kyukeiHtml()+'</div>';
     h += fld('お天気', 'weather', 'text', null, '（例）はれ のち くもり');
     h += fld('保育場所', 'place', 'text', '移動した順に「→」でつなぎます。', '（例）ご自宅→公園→ご自宅');
@@ -618,6 +621,7 @@ function vEdit(){
     h += '<div class="note">入力のたびに保存されます。アプリを閉じても、電波が切れても、続きから書けます。</div>';
   } else if (st === 4) {
     h += intent('一度きりの様子ではなく、続けて見ているからこそ分かるお子様の姿を、保護者様と分かち合う欄です。「次回の関わり」は、次のお預かりへの小さなお約束です。', ['毎回、成長や変化を書く必要はありません。変化がない日は、続いている姿をそのまま書きます。成長を毎回探すと、評価する言い方になりやすいためです。','うまくいかなかった場面は取り上げず、今見られる姿を書きます。','「次回の関わり」は、「これまでの姿」と同じ話題で1つ書きます。新しく試すことでも、今の関わりを続けることでもかまいません。','初めてのお預かりの日は、今日見られた姿を書きます。']);
+    if (d.children.length > 1) h += '<div class="note">ごきょうだいのときは、この欄はお一人分でもかまいません（今日いちばん印象に残ったお子様の分を書きます）。書かないお子様の分は、3つとも空のままにしてください。</div>';
     h += '<div class="f"><div class="lab">今日の育ちの視点（いちばん印象に残った場面から1つ）</div>'+chips(SHITEN, function(x){ return K.shiten === x; }, 'shiten')+'<div class="note">年齢ごとの例は目安です。できる・できないを判断するものではありません。</div></div>';
     h += area('これまでの姿', kp+'.koremade');
     h += area('次回の関わり', kp+'.jikai');
@@ -656,8 +660,14 @@ function validate(){
   if (!d.date) e.push('はじめに：訪問日');
   if (!d.start || !d.end) e.push('はじめに：保育時間');
   else if (d.end <= d.start) e.push('はじめに：終了の時刻が、開始より前になっています。日をまたぐお預かりは、本部へご連絡ください（勤務の記録を、本部が2行に分けて入れる決まりのためです）');
+  if (d.start2 || d.end2) {
+    if (!d.start2 || !d.end2) e.push('はじめに：2つ目の時間帯（開始と終了の両方を入れてください。使わないときは「2つ目の時間帯を消す」を押します）');
+    else if (d.end2 <= d.start2) e.push('はじめに：2つ目の時間帯の終了が、開始より前になっています。日をまたぐお預かりは、本部へご連絡ください');
+    else if (d.end && d.start2 < d.end) e.push('はじめに：2つ目の時間帯は、1つ目の終了より後の時刻にしてください');
+  }
   if (!t(d.weather)) e.push('はじめに：お天気');
   if (!t(d.place)) e.push('はじめに：保育場所');
+  var some4 = false;
   d.children.forEach(function(id){
     var K = d.kids[id], n = d.children.length > 1 ? child(id).name + '　' : '';
     if (!t(K.kenko)) e.push(n + '1 健康と生活：健康状態・機嫌');
@@ -668,10 +678,14 @@ function validate(){
     syncAuto(K);
     if (!K.katsudo.some(function(l){ return t(l.text); })) e.push(n + '2 活動の記録');
     if (!K.yousu.some(function(y){ return t(y.text); })) e.push(n + '3 お子様のご様子');
-    if (!K.shiten) e.push(n + '4：今日の育ちの視点');
-    if (!t(K.koremade)) e.push(n + '4：これまでの姿');
-    if (!t(K.jikai)) e.push(n + '4：次回の関わり');
+    var any4 = !!(K.shiten || t(K.koremade) || t(K.jikai)); if (any4) some4 = true;
+    if (d.children.length === 1 || any4) {
+      if (!K.shiten) e.push(n + '4：今日の育ちの視点');
+      if (!t(K.koremade)) e.push(n + '4：これまでの姿');
+      if (!t(K.jikai)) e.push(n + '4：次回の関わり');
+    }
   });
+  if (d.children.length > 1 && !some4) e.push('4 成長の記録と次の関わり：ごきょうだいのときは、お一人分あれば提出できます。どなたかお一人の3つの欄（視点・これまでの姿・次回の関わり）を書いてください');
   var bl = blanks(d, d.children.map(child)); if (bl.length) e.push('【　】のままの所があります：' + bl.join('　') + '（書いてから' + (HQ ? '保存' : '提出') + 'します）');
   if (!d.hon.daitai) e.push('5 本部へ提出する欄：代替訪問');
   if (!t(d.hon.iki) || !t(d.hon.kaeri)) e.push('5 本部へ提出する欄：利用駅（行き・帰り）。電車・バスを使わない日は「なし」');
@@ -684,14 +698,14 @@ function confirmHtml(view){
   else if (HQ && !view) h += notice('保存の前に、読み返してください', '保存すると、この内容がお届けする文になります。シッターが提出したときの文は、別に残ります。', 'ok') + '<div class="f"><label class="lab" for="hqmemo">本部のひとこと（どこを、なぜ直したか）</label><textarea id="hqmemo" rows="3">'+esc(S.hqMemo || '')+'</textarea><div class="note">直した理由が伝わると、シッターが次のレポートに生かせます。シッターが見られるようになるのは、次の段階（自分のレポートを見る画面）からです。</div></div>';
   else if (!HQ && !view) h += notice('提出の前に、読み返してください', '保護者様にお届けする前に、本部が確認します。直したい所があれば「戻って直す」で戻れます。', 'ok');
   if (fl.length && view !== 'read') h += '<div class="notice warn"><b>言い方を確かめてほしい所が、' + fl.length + ' か所あります</b>下線の言葉は、原因を決めつける言い方（〜が原因・〜のせい）や、指示の言い方（〜すべき）です。保護者様が、見られたことから自分で判断できるように、避けています。' + (HQ ? '' : '\n直すときは、下の「この欄を直す」を押してください。このまま提出することもできます。') + fl.map(function(f){ return '<div class="card" style="margin-top:10px"><div class="lab">' + esc(f.label) + '</div><div class="flag" style="background:none;border:0;padding:0;font-size:14px">' + esc(f.pre) + '<u>' + esc(f.w) + '</u>' + esc(f.post) + '</div>' + (HQ && S.hq && S.hq.state === '承認済み' ? '</div>' : '<div class="row2"><button class="btn" data-a="goto:' + f.step + ':' + (f.kid || '') + '">この欄を直す</button></div></div>'); }).join('') + '</div>';
-  var top = dateJ(d.date) + '　' + d.start.replace(/^0/, '') + '〜' + d.end.replace(/^0/, '') + '\nお天気：' + d.weather + '\n保育場所：' + d.place;
+  var top = dateJ(d.date) + '　' + timeText(d) + '\nお天気：' + d.weather + '\n保育場所：' + d.place;
   if (S.sitter.kind === '雇用' && hh != null && !HQ) top += '\n休憩：' + (hh > 6 ? '60分（自動）' + (d.hon.kyukeiNG ? '　「取れませんでした」を本部に知らせます' : '') : '0分（自動）');
   h += '<div class="card"><div class="lab">はじめに</div><div class="sumt">' + esc(top) + '</div></div>';
   d.children.forEach(function(id){
     var K = d.kids[id], C = child(id), x;
     x = K.rec.slice().sort(function(a,b){ return a.time < b.time ? -1 : 1; }).map(function(r){ return r.time.replace(/^0/, '') + ' ' + recText(r); }).join('\n');
     x += (x ? '\n' : '') + '健康状態・機嫌：' + K.kenko + (K.injury.on ? '\nお怪我：' + K.injury.time + ' ' + K.injury.jokyo + '／' + K.injury.bui + '／' + K.injury.taio + '／' + K.injury.sonogo : '') + '\nお引き渡し：' + K.hiki;
-    h += '<div class="card"><div><b>' + esc(C.name) + '</b></div><div class="lab">1 健康と生活</div><div class="sumt">' + esc(x) + '</div><div class="lab">2 活動の記録</div><div class="sumt">' + esc(K.katsudo.filter(function(l){ return String(l.text).trim(); }).map(function(l){ return '・' + (l.time ? l.time.replace(/^0/, '') + ' ' : '') + l.text; }).join('\n')) + '</div><div class="lab">3 お子様のご様子</div><div class="sumt">' + esc(K.yousu.filter(function(y){ return String(y.text).trim(); }).map(function(y){ return '・' + y.text; }).join('\n')) + '</div><div class="lab">4 成長の記録と次の関わり</div><div class="sumt">' + esc('視点：' + K.shiten + '\nこれまでの姿：' + K.koremade + '\n次回の関わり：' + K.jikai) + '</div></div>';
+    h += '<div class="card"><div><b>' + esc(C.name) + '</b></div><div class="lab">1 健康と生活</div><div class="sumt">' + esc(x) + '</div><div class="lab">2 活動の記録</div><div class="sumt">' + esc(K.katsudo.filter(function(l){ return String(l.text).trim(); }).map(function(l){ return '・' + (l.time ? l.time.replace(/^0/, '') + ' ' : '') + l.text; }).join('\n')) + '</div><div class="lab">3 お子様のご様子</div><div class="sumt">' + esc(K.yousu.filter(function(y){ return String(y.text).trim(); }).map(function(y){ return '・' + y.text; }).join('\n')) + '</div><div class="lab">4 成長の記録と次の関わり</div><div class="sumt">' + esc((K.shiten || String(K.koremade).trim() || String(K.jikai).trim()) ? '視点：' + K.shiten + '\nこれまでの姿：' + K.koremade + '\n次回の関わり：' + K.jikai : '（記入なし）') + '</div></div>';
   });
   var r = d.ren, L = [];
   if (String(r.hoikuen).trim()) L.push('保育園より：' + r.hoikuen);
@@ -896,6 +910,8 @@ function act(a, v, el){
   S.keep = true;
   if (a === 'pick') { var i = d.children.indexOf(v); if (i >= 0) d.children.splice(i, 1); else { d.children.push(v); ensureKid(v); } S.kid = d.children[0] || null; dirty(); return render(); }
   if (a === 'kyukei') { d.hon.kyukeiNG = !d.hon.kyukeiNG; dirty(); return render(); }
+  if (a === 'slot2add') { S.slot2 = true; S.keep = true; return render(); }
+  if (a === 'slot2del') { d.start2 = ''; d.end2 = ''; S.slot2 = false; S.keep = true; dirty(); return render(); }
   if (a === 'rtype') { S.rf = (S.rf && S.rf.type === v && !S.rf.id) ? null : { type: v, time: nowHM(), a: '', b: '', c: '', flag: false, memo: '', end: '' }; render(); var f = $('rf'); if (f) f.scrollIntoView({ block: 'center' }); return; }
   if (a === 'ra') { S.rf.a = v; return render(); }
   if (a === 'rb') { S.rf.b = v; return render(); }
@@ -931,7 +947,7 @@ document.addEventListener('input', function(ev){
   setP(S.d, el.dataset.p, el.value); dirty();
   var km = /^(kids\.[^.]+\.katsudo\.\d+)\.text$/.exec(el.dataset.p); if (km) { var ln = getP(S.d, km[1]); if (ln && ln.auto) ln.edited = true; }
   var fb = document.querySelector('.flag[data-f="' + el.dataset.p + '"]'); if (fb) fb.innerHTML = flagHtml(el.value);
-  if (el.dataset.p === 'start' || el.dataset.p === 'end') { var k = $('kyukei'); if (k) k.innerHTML = kyukeiHtml(); }
+  if (/^(start|end)2?$/.test(el.dataset.p)) { var k = $('kyukei'); if (k) k.innerHTML = kyukeiHtml(); }
   if (/^ren\.y/.test(el.dataset.p)) { var y = $('yoyaku'); if (y) y.textContent = yoyakuText(); }
   if (/^ren\.tate\./.test(el.dataset.p)) { var t = $('tot'); if (t) t.textContent = S.d.ren.tate.reduce(function(a, x){ return a + (parseInt(x.yen, 10) || 0); }, 0).toLocaleString('ja-JP') + '円'; }
 });
