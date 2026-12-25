@@ -78,7 +78,7 @@ a.btn{text-decoration:none}
 <script>
 (function(){
 'use strict';
-var VER = '12/26-2';
+var VER = '12/26-3';
 var HQ = false, HQV = {}, hqAct = null, hqStart = null, hqTehonConfirm = null, V2 = {};
 var API = window.SR_API || 'https://script.google.com/macros/s/AKfycbz_yQ2DOHFaxs_zfRAbpHLB5tP5gRtVBKsN1tZ-X4-Dfc11mMTCqlC3S4UK5RCEN78MNw/exec';
 var KEY = new URLSearchParams(location.search).get('k') || '';
@@ -607,7 +607,7 @@ function vEdit(){
     h += '<div class="card"><div class="lab">お怪我のご報告</div>'+chips(['なし','あり'], function(x){ return (K.injury.on ? 'あり' : 'なし') === x; }, 'injury');
     if (K.injury.on) h += '<div class="note">発生時刻・状況・部位と程度・処置・その後のご様子を、事実で書きます。保護者様が、ご帰宅後に様子を見るときの手がかりにするためです。</div>'+fld('発生時刻', kp+'.injury.time', 'time')+area('状況', kp+'.injury.jokyo', null, null, 2)+area('部位・程度', kp+'.injury.bui', null, null, 2)+area('その場の対応', kp+'.injury.taio', null, null, 2)+area('その後の様子', kp+'.injury.sonogo', null, null, 2);
     h += '</div>';
-    h += area('お引き渡し時の様子', kp+'.hiki', '実際にお引き渡しした時刻・場所・どなたへ、を書きます。鼻水やお怪我など、気になる点があれば必ず書きます。');
+    h += area('お引き渡し時の様子', kp+'.hiki', '保護者様が見ていない場面（保育園への送り迎え、次のシッターへの引き継ぎ）のお子様の様子を書きます。保護者様へ直接お引き渡ししたときは、時刻・場所・どなたへ、だけで大丈夫です。鼻水やお怪我など、気になる点があれば必ず書きます。');
   } else if (st === 2) {
     h += intent('一日の流れを、ひと目で追うための欄です。保護者様はまずここで「いつ・どこで・何をしたか」をつかみ、様子は3の欄で読みます。', ['1で入れた記録は、自動で並んでいます。移動と遊び、引き継ぎの行を足してください。','遊びは、場所が変わるごとに短く1行で書きます。遊びの中身やお子様の言葉は、3の欄に書きます。','短い言い切りでかまいません（例：入眠、おむつ替え）。']);
     if (syncAuto(K)) dirty();
@@ -615,7 +615,7 @@ function vEdit(){
     h += '<div class="row2">'+btn('＋ 行を足す', 'kadd', false)+btn('時刻の順に並べる', 'ksort', false)+'</div>';
     h += notice('1で入れた記録は、自動で並んでいます', '「自動」の行には、時刻と名前（おむつ替え・睡眠など）だけが入ります。量や様子は写りません。同じことを2回書かなくてよいようにするためです。言葉は直せます。移動と遊び、引き継ぎの行を足してください。', 'ok');
   } else if (st === 3) {
-    h += intent('保護者様はその場にいないため、レポートの言葉だけでお子様の一日を思い浮かべます。読んで場面が浮かび、安心できるように、見られた姿をそのまま書きます。', ['場面ごとに分けて書きます。1つの場面は「どこで・何をして・どんな言葉や表情だったか」です。','お子様の言葉はひらがなで書きます（カタカナの言葉はカタカナのまま）。声がそのまま聞こえるように伝えるためです。','「上手にできました」のような評価ではなく、したことを書きます。受け取り方は、保護者様にお任せするためです。','お子様の動作は「〜していました」と書きます。保護者様の動作には敬語を使います。','保護者様から気がかりを伺っているときは、それに関わる場面を必ず入れます。']);
+    h += intent('保護者様はその場にいないため、レポートの言葉だけでお子様の一日を思い浮かべます。読んで場面が浮かび、安心できるように、見られた姿をそのまま書きます。', ['場面ごとに分けて書きます。1つの場面は「どこで・何をして・どんな言葉や表情だったか」です。','お子様の言葉はひらがなで書きます（カタカナの言葉はカタカナのまま）。声がそのまま聞こえるように伝えるためです。','したことを中心に書きます。かけた言葉は、そのまま書いて大丈夫です。','お子様の動作は「〜していました」と書きます。保護者様の動作には敬語を使います。','保護者様から気がかりを伺っているときは、それに関わる場面を必ず入れます。']);
     h += notice('気持ちが崩れた場面を書くとき', 'その場では心配のない様子でも、言葉が強いと、保護者様は実際より大きく受け取ることがあります。1か所程度に絞り、控えめな言い方で、そのあとの様子まで書きます。うそは書きません。お怪我や体調は、必ず事実で書きます。\n迷ったときは「保護者様がこの文を読んだら、どんな場面を思い浮かべるか」で考えます。', 'ok');
     K.yousu.forEach(function(s, i){ h += '<div class="f"><div style="display:flex;justify-content:space-between;align-items:center"><label class="lab" for="i_'+kp+'.yousu.'+i+'.text">場面 '+(i+1)+'</label>'+(K.yousu.length > 1 ? '<button class="link" style="padding:4px 0" data-a="ydel:'+s.id+'">この場面を消す</button>' : '')+'</div><textarea id="i_'+kp+'.yousu.'+i+'.text" rows="5" data-p="'+kp+'.yousu.'+i+'.text">'+esc(s.text)+'</textarea><div class="flag" data-f="'+kp+'.yousu.'+i+'.text">'+flagHtml(s.text)+'</div></div>'; });
     h += '<div class="row2">'+btn('＋ 場面を足す', 'yadd', false)+'</div>';
