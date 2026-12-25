@@ -78,7 +78,7 @@ a.btn{text-decoration:none}
 <script>
 (function(){
 'use strict';
-var VER = '12/26-3';
+var VER = '12/26-4';
 var HQ = false, HQV = {}, hqAct = null, hqStart = null, hqTehonConfirm = null, V2 = {};
 var API = window.SR_API || 'https://script.google.com/macros/s/AKfycbz_yQ2DOHFaxs_zfRAbpHLB5tP5gRtVBKsN1tZ-X4-Dfc11mMTCqlC3S4UK5RCEN78MNw/exec';
 var KEY = new URLSearchParams(location.search).get('k') || '';
@@ -239,9 +239,9 @@ function vHome(){
   S.reports.forEach(function(r){
     if (r.state === '承認済み') {
       var P = S.pdf && S.pdf.id === r.id ? S.pdf : null, x = '';
-      if (P) { x = '<a class="btn p" href="'+P.url+'" target="_blank" rel="noopener">PDFを開く</a>'; if (P.share) x += btn('共有する（LINEなど）', 'share', false); }
+      if (P) { x = '<a class="btn p" href="'+P.url+'" target="_blank" rel="noopener">PDFを開く</a>'; }
       else x = btn(S.pdfBusy === r.id ? '用意しています…' : 'PDFを用意する', 'pdf:'+r.id, false, S.pdfBusy === r.id);
-      h += '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>'+esc(dateJ(r.date))+'　'+esc(r.children)+'</b><span class="pill">承認済み・PDFあり</span></div><div class="note">'+esc(r.no)+'　本部の確認が済みました。PDFを開いて、保護者様へお送りください。\n'+esc(r.pdfName)+(P ? '\n「PDFを開く」で中身を確かめてから、「共有する」でLINEを選ぶと送れます。' : '')+'</div><div class="row2">'+x+'</div></div>';
+      h += '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>'+esc(dateJ(r.date))+'　'+esc(r.children)+'</b><span class="pill">承認済み・PDFあり</span></div><div class="note">'+esc(r.no)+'　'+(S.sitter && S.sitter.kind === '業務委託' ? '本部の確認が済みました。保護者様へのお知らせは本部が行います。' : '本部の確認が済みました。PDFは共有フォルダに入っています。シッター公式アカウントから、保護者様へお知らせの文をお送りください（PDFは添付しません）。')+'\n'+esc(r.pdfName)+'</div><div class="row2">'+x+'</div></div>';
       return;
     }
     if (r.state === '書き直しのお願い') {
@@ -788,7 +788,7 @@ V2.histRep = function(){
   if (R.hist && R.hist.length) h += '<div class="card"><div class="lab">これまでの本部からのお願い</div>' + R.hist.map(function(x){ return '<div class="sumt">' + esc(dateJ(String(x.at).slice(0, 10)) + '\n' + x.text) + '</div>'; }).join('') + '</div>';
   if (R.pdf) {
     var P = S.pdf && S.pdf.id === R.id ? S.pdf : null, x = '';
-    if (P) { x = '<a class="btn p" href="' + P.url + '" target="_blank" rel="noopener">PDFを開く</a>'; if (P.share) x += btn('共有する（LINEなど）', 'share', false); }
+    if (P) { x = '<a class="btn p" href="' + P.url + '" target="_blank" rel="noopener">PDFを開く</a>'; }
     else x = btn(S.pdfBusy === R.id ? '用意しています…' : 'PDFを用意する', 'pdf:' + R.id, false, S.pdfBusy === R.id);
     h += '<div class="card"><div class="lab">保護者様へお届けしたPDF</div><div class="note" style="margin-top:0">' + esc(R.pdfName) + '</div><div class="row2">' + x + '</div></div>';
   }
