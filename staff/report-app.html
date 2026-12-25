@@ -78,7 +78,7 @@ a.btn{text-decoration:none}
 <script>
 (function(){
 'use strict';
-var VER = '12/26-1';
+var VER = '12/26-2';
 var HQ = false, HQV = {}, hqAct = null, hqStart = null, hqTehonConfirm = null, V2 = {};
 var API = window.SR_API || 'https://script.google.com/macros/s/AKfycbwl73GZ89Jo95zOnpz92mBNdewy5b4XCdo5XvUT1Y3BaAFfZNmRfErX07KiodVmE5KvPw/exec';
 var KEY = new URLSearchParams(location.search).get('k') || '';
@@ -256,6 +256,7 @@ function vHome(){
 function newDraft(){
   return { id: uid(), rev: 0, children: [], date: today(), start: '', end: '', start2: '', end2: '', weather: '', place: '', kids: {}, ren: { hoikuen: '', tate: [], azukari: false, yd: '', ys: '', ye: '', sonota: '' }, hon: { daitai: '', iki: '', kaeri: '', photo: '', moushi: '', hogosha: '', kyukeiNG: false } };
 }
+function ordIds(ids){ var pos = {}; (S.children || []).forEach(function(c, i){ pos[c.id] = i; }); return ids.slice().sort(function(a, b){ return (pos[a] == null ? 1e9 : pos[a]) - (pos[b] == null ? 1e9 : pos[b]); }); }
 function ensureKid(id){ var d = S.d; if (!d.kids[id]) d.kids[id] = { rec: [], kenko: '', hiki: '', injury: { on: false, time: '', jokyo: '', bui: '', taio: '', sonogo: '' }, katsudo: [], yousu: [{ id: uid(), text: '' }], shiten: '', koremade: '', jikai: '' }; }
 function hours(){ var d = S.d; if (!d.start || !d.end) return null; var a = d.start.split(':'), b = d.end.split(':'), m = (+b[0]*60 + +b[1]) - (+a[0]*60 + +a[1]); if (m <= 0) m += 1440; if (d.start2 && d.end2) { var a2 = d.start2.split(':'), b2 = d.end2.split(':'), m2 = (+b2[0]*60 + +b2[1]) - (+a2[0]*60 + +a2[1]); if (m2 > m) m = m2; } return m / 60; }
 function timeText(d){ var z = function(v){ return String(v || '').replace(/^0/, ''); }; return z(d.start) + '〜' + z(d.end) + (d.start2 && d.end2 ? '、' + z(d.start2) + '〜' + z(d.end2) : ''); }
@@ -512,7 +513,7 @@ function runImport(text){
     var ids = [], miss = [];
     m[1].split(/[・、,]/).forEach(function(n){ n = n.trim(); if (!n) return; var id = tagKid(n, S.children); if (id) { if (ids.indexOf(id) < 0) ids.push(id); } else miss.push(n); });
     if (miss.length) todo.push('お名前「' + miss.join('・') + '」は、担当のお子様の登録と合いませんでした。「はじめに」でお子様を選んでから、もう一度貼ってください。');
-    if (ids.length && !miss.length) { d.children = ids; ids.forEach(ensureKid); S.kid = ids[0]; }
+    if (ids.length && !miss.length) { ids = ordIds(ids); d.children = ids; ids.forEach(ensureKid); S.kid = ids[0]; }
   }
   if (!d.children.length) return { stop: 'お子様を選んでから、もう一度「欄に分ける」を押してください。お名前の行が、登録と合いませんでした。' };
   var kids = d.children.map(child), R = parseDraft(t, kids, SHITEN);
@@ -907,7 +908,7 @@ function act(a, v, el){
   }
   if (a === 'kid') { S.kid = v; S.rf = null; S.keep = true; return render(); }
   S.keep = true;
-  if (a === 'pick') { var i = d.children.indexOf(v); if (i >= 0) d.children.splice(i, 1); else { d.children.push(v); ensureKid(v); } S.kid = d.children[0] || null; dirty(); return render(); }
+  if (a === 'pick') { var i = d.children.indexOf(v); if (i >= 0) d.children.splice(i, 1); else { d.children.push(v); ensureKid(v); } d.children = ordIds(d.children); S.kid = d.children[0] || null; dirty(); return render(); }
   if (a === 'kyukei') { d.hon.kyukeiNG = !d.hon.kyukeiNG; dirty(); return render(); }
   if (a === 'slot2add') { S.slot2 = true; S.keep = true; return render(); }
   if (a === 'slot2del') { d.start2 = ''; d.end2 = ''; S.slot2 = false; S.keep = true; dirty(); return render(); }
