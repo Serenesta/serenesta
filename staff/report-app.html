@@ -53,7 +53,7 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid #9CC3D8;outlin
 .rec:last-child{border-bottom:0}
 .rec .t{font-weight:700;width:48px;flex-shrink:0}
 .rec .x{flex:1;white-space:pre-line;word-break:break-word}
-.rec button{font:inherit;font-size:12px;font-weight:700;color:var(--sub);background:#E6ECF0;border:0;border-radius:999px;padding:8px 12px;min-height:36px;cursor:pointer}
+.rec button{font:inherit;font-size:12px;font-weight:700;color:var(--sub);background:#E6ECF0;border:0;border-radius:999px;padding:8px 12px;min-height:36px;cursor:pointer;white-space:nowrap;flex-shrink:0}
 .row2{display:flex;gap:10px}.row2>*{flex:1;min-width:0}
 .sum{display:flex;justify-content:space-between;font-weight:700;padding:8px 0}
 .center{text-align:center}
@@ -78,7 +78,7 @@ a.btn{text-decoration:none}
 <script>
 (function(){
 'use strict';
-var VER = '12/26-4';
+var VER = '12/28-1';
 var HQ = false, HQV = {}, hqAct = null, hqStart = null, hqTehonConfirm = null, V2 = {};
 var API = window.SR_API || 'https://script.google.com/macros/s/AKfycbwl73GZ89Jo95zOnpz92mBNdewy5b4XCdo5XvUT1Y3BaAFfZNmRfErX07KiodVmE5KvPw/exec';
 var KEY = new URLSearchParams(location.search).get('k') || '';
@@ -610,7 +610,7 @@ function vEdit(){
   } else if (st === 2) {
     h += intent('一日の流れを、ひと目で追うための欄です。保護者様はまずここで「いつ・どこで・何をしたか」をつかみ、様子は3の欄で読みます。', ['1で入れた記録は、自動で並んでいます。移動と遊び、引き継ぎの行を足してください。','遊びは、場所が変わるごとに短く1行で書きます。遊びの中身やお子様の言葉は、3の欄に書きます。','短い言い切りでかまいません（例：入眠、おむつ替え）。']);
     if (syncAuto(K)) dirty();
-    h += '<div class="card">'+(K.katsudo.length ? K.katsudo.map(function(l, i){ return '<div class="rec"><input type="time" style="width:112px;flex-shrink:0" aria-label="時刻" data-p="'+kp+'.katsudo.'+i+'.time" value="'+esc(l.time)+'"><input type="text" aria-label="したこと" data-p="'+kp+'.katsudo.'+i+'.text" value="'+esc(l.text)+'" placeholder="（例）公園に到着、遊具で遊ぶ">'+(l.auto ? '<span class="tag">自動</span>' : '')+'<button data-a="kdel:'+l.id+'">消す</button></div>'; }).join('') : '<div class="note">まだ行はありません。</div>')+'</div>';
+    h += '<div class="card">'+(K.katsudo.length ? K.katsudo.map(function(l, i){ return '<div class="rec"><input type="time" style="width:98px;padding-left:8px;padding-right:4px;flex-shrink:0" aria-label="時刻" data-p="'+kp+'.katsudo.'+i+'.time" value="'+esc(l.time)+'"><input type="text" aria-label="したこと" data-p="'+kp+'.katsudo.'+i+'.text" value="'+esc(l.text)+'" placeholder="（例）公園に到着、遊具で遊ぶ">'+(l.auto ? '<span class="tag">自動</span>' : '')+'<button data-a="kdel:'+l.id+'">消す</button></div>'; }).join('') : '<div class="note">まだ行はありません。</div>')+'</div>';
     h += '<div class="row2">'+btn('＋ 行を足す', 'kadd', false)+btn('時刻の順に並べる', 'ksort', false)+'</div>';
     h += notice('1で入れた記録は、自動で並んでいます', '「自動」の行には、時刻と名前（おむつ替え・睡眠など）だけが入ります。量や様子は写りません。同じことを2回書かなくてよいようにするためです。言葉は直せます。移動と遊び、引き継ぎの行を足してください。', 'ok');
   } else if (st === 3) {
