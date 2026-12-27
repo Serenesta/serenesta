@@ -51,6 +51,11 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid #9CC3D8;outlin
 .link{font:inherit;font-size:14px;font-weight:700;color:var(--pri);background:none;border:0;padding:10px 0;text-align:left;cursor:pointer;text-decoration:underline}
 .rec{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #E6ECF0}
 .rec:last-child{border-bottom:0}
+.kr{flex-direction:column;align-items:stretch;gap:4px;padding:6px 0}
+.kh{display:flex;gap:6px;align-items:center}
+.kr input{min-height:38px;padding-top:4px;padding-bottom:4px}
+.kh input{width:110px;flex-shrink:0;padding-left:8px;padding-right:4px}
+.kr button{min-height:32px;padding:5px 11px}
 .rec .t{font-weight:700;width:48px;flex-shrink:0}
 .rec .x{flex:1;white-space:pre-line;word-break:break-word}
 .rec button{font:inherit;font-size:12px;font-weight:700;color:var(--sub);background:#E6ECF0;border:0;border-radius:999px;padding:8px 12px;min-height:36px;cursor:pointer;white-space:nowrap;flex-shrink:0}
@@ -78,7 +83,7 @@ a.btn{text-decoration:none}
 <script>
 (function(){
 'use strict';
-var VER = '12/28-1';
+var VER = '12/28-2';
 var HQ = false, HQV = {}, hqAct = null, hqStart = null, hqTehonConfirm = null, V2 = {};
 var API = window.SR_API || 'https://script.google.com/macros/s/AKfycbz_yQ2DOHFaxs_zfRAbpHLB5tP5gRtVBKsN1tZ-X4-Dfc11mMTCqlC3S4UK5RCEN78MNw/exec';
 var KEY = new URLSearchParams(location.search).get('k') || '';
@@ -524,13 +529,13 @@ function runImport(text){
     var P = R.kid[c.id]; if (!P) return; ensureKid(c.id); var K = d.kids[c.id];
     K.kenko = P.kenko.join('\n'); K.hiki = P.hiki.join('\n');
     K.rec = P.items.map(buildRec); K.autoOff = [];
-    var used = {};
+    var used = {}, AR = []; K.rec.forEach(function(r){ AR = AR.concat(autoRows(r)); });
     K.katsudo = P.katsudo.map(function(l){
-      var r = l.time ? K.rec.filter(function(x){ return x.time === l.time && x.type !== '検温' && !used[x.id]; })[0] : null, o = { id: uid(), time: l.time, text: l.text };
-      if (r) { used[r.id] = 1; o.auto = r.id; o.edited = true; }
+      var r = l.time ? AR.filter(function(x){ return x.time === l.time && !used[x.k]; })[0] : null, o = { id: uid(), time: l.time, text: l.text };
+      if (r) { used[r.k] = 1; o.auto = r.k; o.edited = true; }
       return o;
     });
-    K.rec.forEach(function(r){ if (!used[r.id] && r.type !== '検温' && P.katsudo.length) K.autoOff.push(r.id); });
+    AR.forEach(function(a){ if (!used[a.k] && P.katsudo.length) K.autoOff.push(a.k); });
     K.yousu = P.yousu.length ? P.yousu.map(function(x){ return { id: uid(), text: x }; }) : [{ id: uid(), text: '' }];
     if (P.shiten) K.shiten = P.shiten; K.koremade = P.koremade.join('\n'); K.jikai = P.jikai.join('\n');
     ok.push(c.name + '：1の記録 ' + K.rec.length + '件／2 活動の記録 ' + K.katsudo.length + '行／3 の場面 ' + P.yousu.length + 'つ');
@@ -611,9 +616,9 @@ function vEdit(){
   } else if (st === 2) {
     h += intent('一日の流れを、ひと目で追うための欄です。保護者様はまずここで「いつ・どこで・何をしたか」をつかみ、様子は3の欄で読みます。', ['1で入れた記録は、自動で並んでいます。移動と遊び、引き継ぎの行を足してください。','遊びは、場所が変わるごとに短く1行で書きます。遊びの中身やお子様の言葉は、3の欄に書きます。','短い言い切りでかまいません（例：入眠、おむつ替え）。']);
     if (syncAuto(K)) dirty();
-    h += '<div class="card">'+(K.katsudo.length ? K.katsudo.map(function(l, i){ return '<div class="rec"><input type="time" style="width:98px;padding-left:8px;padding-right:4px;flex-shrink:0" aria-label="時刻" data-p="'+kp+'.katsudo.'+i+'.time" value="'+esc(l.time)+'"><input type="text" aria-label="したこと" data-p="'+kp+'.katsudo.'+i+'.text" value="'+esc(l.text)+'" placeholder="（例）公園に到着、遊具で遊ぶ">'+(l.auto ? '<span class="tag">自動</span>' : '')+'<button data-a="kdel:'+l.id+'">消す</button></div>'; }).join('') : '<div class="note">まだ行はありません。</div>')+'</div>';
+    h += '<div class="card">'+(K.katsudo.length ? K.katsudo.map(function(l, i){ return '<div class="rec kr"><div class="kh"><input type="time" aria-label="時刻" data-p="'+kp+'.katsudo.'+i+'.time" value="'+esc(l.time)+'">'+(l.auto ? '<span class="tag">自動</span>' : '')+'<span style="flex:1"></span><button data-a="kins:'+l.id+'">＋ 下に足す</button><button data-a="kdel:'+l.id+'">消す</button></div><input type="text" aria-label="したこと" data-p="'+kp+'.katsudo.'+i+'.text" value="'+esc(l.text)+'" placeholder="（例）公園に到着、遊具で遊ぶ"></div>'; }).join('') : '<div class="note">まだ行はありません。</div>')+'</div>';
     h += '<div class="row2">'+btn('＋ 行を足す', 'kadd', false)+btn('時刻の順に並べる', 'ksort', false)+'</div>';
-    h += notice('1で入れた記録は、自動で並んでいます', '「自動」の行には、時刻と名前（おむつ替え・睡眠など）だけが入ります。量や様子は写りません。同じことを2回書かなくてよいようにするためです。言葉は直せます。移動と遊び、引き継ぎの行を足してください。', 'ok');
+    h += notice('1で入れた記録は、自動で並んでいます', '「自動」の行には、時刻と、量や様子が入ります。同じことを2回書かなくてよいようにするためです。言葉は直せます。移動と遊び、引き継ぎの行を足してください。遊びなど、時刻が要らない行は、時刻を空のままにすると、上の行のすぐ下に残ります。', 'ok');
   } else if (st === 3) {
     h += intent('保護者様はその場にいないため、レポートの言葉だけでお子様の一日を思い浮かべます。読んで場面が浮かび、安心できるように、見られた姿をそのまま書きます。', ['場面ごとに分けて書きます。1つの場面は「どこで・何をして・どんな言葉や表情だったか」です。','お子様の言葉はひらがなで書きます（カタカナの言葉はカタカナのまま）。声がそのまま聞こえるように伝えるためです。','したことを中心に書きます。かけた言葉は、そのまま書いて大丈夫です。','お子様の動作は「〜していました」と書きます。保護者様の動作には敬語を使います。','保護者様から気がかりを伺っているときは、それに関わる場面を必ず入れます。']);
     h += notice('気持ちが崩れた場面を書くとき', 'その場では心配のない様子でも、言葉が強いと、保護者様は実際より大きく受け取ることがあります。1か所程度に絞り、控えめな言い方で、そのあとの様子まで書きます。うそは書きません。お怪我や体調は、必ず事実で書きます。\n迷ったときは「保護者様がこの文を読んだら、どんな場面を思い浮かべるか」で考えます。', 'ok');
@@ -642,17 +647,30 @@ function vEdit(){
   if (HQ) return foot(st < 5 ? [btn(S.tehonMode ? '手本にするのをやめる' : '直すのをやめる', 'hqBack', false), btn('次へ', 'next', true)] : st === 5 ? [btn(S.tehonMode ? '手本にするのをやめる' : '直すのをやめる', 'hqBack', false), btn(S.tehonMode ? '公開の前の確かめへ' : '直した内容を確かめる', 'check', true)] : [btn('戻って直す', 'prev', false), S.tehonMode ? btn('手本として公開する', 'hqTehonSave', true, S.busy) : btn('この内容で保存する', 'hqSave', true, S.busy)]);
   foot(st < 5 ? [btn('あとで続ける', 'home', false), btn('次へ', 'next', true)] : st === 5 ? [btn('あとで続ける', 'home', false), btn('内容を確かめる', 'check', true)] : [btn('戻って直す', 'prev', false), btn('本部へ提出する', 'submit', true, S.busy)]);
 }
+// 1の記録から、2 活動の記録に並べる行を作る（量や様子も写す。睡眠は「入眠」と「起床」の2行）
+function autoRows(r){
+  if (r.type === '検温') return [];
+  var m = String(r.memo || '').trim().replace(/\s*\n\s*/g, '、'), t = r.type, x;
+  if (t === '睡眠') { x = [{ k: r.id, time: r.time, text: '入眠' + (m ? '（' + m + '）' : '') }]; if (r.end) x.push({ k: r.id + '#e', time: r.end, text: '起床' }); return x; }
+  if (t === 'おむつ替え') { x = r.a === '便あり' ? ((r.b || '便') + (r.c ? '・量は' + r.c : '')) : (r.a || ''); if (r.flag) x += (x ? '・' : '') + '便座に座りました'; return [{ k: r.id, time: r.time, text: t + (x ? '（' + x + '）' : '') + (m ? ' ' + m : '') }]; }
+  if (t === 'トイレ') { x = r.a === '排便' ? '排便' + (r.b ? '・' + r.b : '') + (r.c ? '・量は' + r.c : '') : (r.a || ''); return [{ k: r.id, time: r.time, text: t + (x ? '（' + x + '）' : '') + (m ? ' ' + m : '') }]; }
+  if (/入浴/.test(t)) return [{ k: r.id, time: r.time, text: t + (m ? ' ' + m : '') }];
+  return [{ k: r.id, time: r.time, text: m || t }];
+}
+// 時刻の順に並べる。時刻のない行は、すぐ上の行のすぐ下に残す
+function ordK(L){
+  var last = ''; return L.map(function(l, i){ if (l.time) last = l.time; return { l: l, t: l.time || last, i: i }; }).sort(function(a, b){ return a.t < b.t ? -1 : a.t > b.t ? 1 : a.i - b.i; }).map(function(x){ return x.l; });
+}
 function syncAuto(K){
   var before = JSON.stringify(K.katsudo), off = K.autoOff || [], ids = {};
-  K.rec.forEach(function(r){
-    if (r.type === '検温' || off.indexOf(r.id) >= 0) return;
-    ids[r.id] = 1;
-    var label = r.type === '睡眠' ? '入眠' + (r.end ? '（' + r.end.replace(/^0/, '') + 'まで）' : '') : r.type;
-    var l = K.katsudo.filter(function(x){ return x.auto === r.id; })[0];
-    if (l) { l.time = r.time; if (!l.edited) l.text = label; } else K.katsudo.push({ id: uid(), time: r.time, text: label, auto: r.id });
-  });
+  K.rec.forEach(function(r){ autoRows(r).forEach(function(a){
+    if (off.indexOf(a.k) >= 0) return;
+    ids[a.k] = 1;
+    var l = K.katsudo.filter(function(x){ return x.auto === a.k; })[0];
+    if (l) { l.time = a.time; if (!l.edited) l.text = a.text; } else K.katsudo.push({ id: uid(), time: a.time, text: a.text, auto: a.k });
+  }); });
   K.katsudo = K.katsudo.filter(function(l){ return !l.auto || ids[l.auto]; });
-  K.katsudo.sort(function(x, y){ return (x.time || '99') < (y.time || '99') ? -1 : (x.time || '99') > (y.time || '99') ? 1 : 0; });
+  K.katsudo = ordK(K.katsudo);
   return JSON.stringify(K.katsudo) !== before;
 }
 function validate(){
@@ -709,11 +727,12 @@ function confirmHtml(view){
     h += '<div class="card"><div><b>' + esc(C.name) + '</b></div><div class="lab">1 健康と生活</div><div class="sumt">' + esc(x) + '</div><div class="lab">2 活動の記録</div><div class="sumt">' + esc(K.katsudo.filter(function(l){ return String(l.text).trim(); }).map(function(l){ return '・' + (l.time ? l.time.replace(/^0/, '') + ' ' : '') + l.text; }).join('\n')) + '</div><div class="lab">3 お子様のご様子</div><div class="sumt">' + esc(K.yousu.filter(function(y){ return String(y.text).trim(); }).map(function(y){ return '・' + y.text; }).join('\n')) + '</div><div class="lab">4 成長の記録と次の関わり</div><div class="sumt">' + esc((K.shiten || String(K.koremade).trim() || String(K.jikai).trim()) ? '視点：' + K.shiten + '\nこれまでの姿：' + K.koremade + '\n次回の関わり：' + K.jikai : '（記入なし）') + '</div></div>';
   });
   var r = d.ren, L = [];
-  if (String(r.hoikuen).trim()) L.push('保育園より：' + r.hoikuen);
+  if (String(r.hoikuen).trim()) L.push('保育園から：' + r.hoikuen);
   var tt = r.tate.filter(function(t){ return String(t.item).trim() || t.yen; });
   if (tt.length) L.push('立替：' + tt.map(function(t){ return t.item + ' ' + (parseInt(t.yen, 10) || 0).toLocaleString('ja-JP') + '円'; }).join('、') + '　合計 ' + tt.reduce(function(a, t){ return a + (parseInt(t.yen, 10) || 0); }, 0).toLocaleString('ja-JP') + '円' + (r.azukari ? '（お預かりしたお金からお支払いしました）' : ''));
+  if (String(r.sonota).trim()) L = L.concat(String(r.sonota).split('\n').map(function(x){ return x.trim(); }).filter(String));
   if (r.yd && r.ys && r.ye) L.push(yoyakuText());
-  if (String(r.sonota).trim()) L.push(r.sonota);
+  L = L.map(function(x){ return /^・/.test(x) ? x : '・' + x; });
   h += '<div class="card"><div class="lab">5 ご家庭へのご連絡</div><div class="sumt">' + esc(L.join('\n') || '（なし）') + '</div><div class="lab">本部へ提出する欄</div><div class="sumt">' + esc('代替訪問：' + d.hon.daitai + '\n利用駅：' + d.hon.iki + '／' + d.hon.kaeri + '\n写真：' + d.hon.photo + (String(d.hon.moushi).trim() ? '\n申し送り：' + d.hon.moushi : '') + (String(d.hon.hogosha).trim() ? '\n保護者様から：' + d.hon.hogosha : '')) + '</div></div>';
   if (S.tehonMode || S.noHon) h = h.replace(/<div class="lab">本部へ提出する欄<\/div><div class="sumt">[\s\S]*?<\/div>/, '');
   return h;
@@ -725,7 +744,7 @@ function kyukeiHtml(){
   if (over) h += '<div style="margin-top:10px">'+chips(['休憩が取れませんでした（本部に知らせる）'], function(){ return d.hon.kyukeiNG; }, 'kyukei')+'</div>';
   return h;
 }
-function yoyakuText(){ var r = S.d.ren; if (!r.yd || !r.ys || !r.ye) return '日付と時刻を選ぶと、ここに文が出ます。曜日は自動で入ります。'; var p = r.yd.split('-'), dt = new Date(+p[0], +p[1]-1, +p[2]); return '次回は'+(+p[1])+'/'+(+p[2])+'（'+WD[dt.getDay()]+'）'+r.ys.replace(/^0/, '')+'-'+r.ye.replace(/^0/, '')+'で承っております。'; }
+function yoyakuText(){ var r = S.d.ren; if (!r.yd || !r.ys || !r.ye) return '日付と時刻を選ぶと、ここに文が出ます。曜日は自動で入ります。'; var p = r.yd.split('-'), dt = new Date(+p[0], +p[1]-1, +p[2]); return '次回は'+(+p[1])+'/'+(+p[2])+'（'+WD[dt.getDay()]+'）'+r.ys.replace(/^0/, '')+'-'+r.ye.replace(/^0/, '')+'で承っております。よろしくお願いいたします。'; }
 function recForm(){
   var r = S.rf, h = '<div class="card pri" id="rf"><div><b>'+esc(r.type)+(r.id ? 'を直す' : 'を足す')+'</b></div>';
   h += '<div class="row2"><div class="f"><label class="lab" for="rf_time">'+(r.type === '睡眠' ? '眠った時刻' : '時刻')+'</label><input id="rf_time" type="time" data-r="time" value="'+esc(r.time)+'"></div>'+(r.type === '睡眠' ? '<div class="f"><label class="lab" for="rf_end">起きた時刻</label><input id="rf_end" type="time" data-r="end" value="'+esc(r.end || '')+'"></div>' : '')+(r.type === '検温' ? '<div class="f"><label class="lab" for="rf_a">体温（℃）</label><input id="rf_a" type="number" inputmode="decimal" step="0.1" data-r="a" value="'+esc(r.a || '')+'"></div>' : '')+'</div>';
@@ -924,7 +943,8 @@ function act(a, v, el){
   if ((m = /^rdel:(.+)$/.exec(a))) { K.rec = K.rec.filter(function(x){ return x.id !== m[1]; }); dirty(); return render(); }
   if (a === 'injury') { K.injury.on = v === 'あり'; dirty(); return render(); }
   if (a === 'kadd') { K.katsudo.push({ id: uid(), time: '', text: '' }); dirty(); return render(); }
-  if (a === 'ksort') { K.katsudo.sort(function(x, y){ return (x.time || '99') < (y.time || '99') ? -1 : (x.time || '99') > (y.time || '99') ? 1 : 0; }); dirty(); return render(); }
+  if ((m = /^kins:(.+)$/.exec(a))) { var ki = K.katsudo.map(function(x){ return x.id; }).indexOf(m[1]); K.katsudo.splice(ki + 1, 0, { id: uid(), time: '', text: '' }); dirty(); return render(); }
+  if (a === 'ksort') { K.katsudo = ordK(K.katsudo); dirty(); return render(); }
   if ((m = /^kdel:(.+)$/.exec(a))) { var gone = K.katsudo.filter(function(x){ return x.id === m[1]; })[0]; if (gone && gone.auto) { K.autoOff = K.autoOff || []; K.autoOff.push(gone.auto); } K.katsudo = K.katsudo.filter(function(x){ return x.id !== m[1]; }); dirty(); return render(); }
   if (a === 'yadd') { K.yousu.push({ id: uid(), text: '' }); dirty(); return render(); }
   if ((m = /^ydel:(.+)$/.exec(a))) { K.yousu = K.yousu.filter(function(x){ return x.id !== m[1]; }); dirty(); return render(); }
