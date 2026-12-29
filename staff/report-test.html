@@ -91,7 +91,7 @@ a.btn{text-decoration:none}
 <script>
 (function(){
 'use strict';
-var VER = '12/30-3';
+var VER = '12/30-4';
 var HQ = false, HQV = {}, hqAct = null, hqStart = null, hqTehonConfirm = null, V2 = {};
 var API = window.SR_API || 'https://script.google.com/macros/s/AKfycbz_yQ2DOHFaxs_zfRAbpHLB5tP5gRtVBKsN1tZ-X4-Dfc11mMTCqlC3S4UK5RCEN78MNw/exec';
 var KEY = new URLSearchParams(location.search).get('k') || '';
@@ -642,7 +642,7 @@ function vEdit(){
     h += '<div class="chips">'+S.children.map(function(c){ var on = d.children.indexOf(c.id) >= 0, dis = grp && c.group !== grp; return '<button class="chip'+(on ? ' on' : '')+'" data-a="pick" data-v="'+c.id+'"'+(dis ? ' disabled style="opacity:.4"' : '')+' aria-pressed="'+on+'">'+esc(c.name)+'</button>'; }).join('')+'</div>';
     h += '<div class="note">ご家庭の名前や番号は、画面に出ません。お名前は、レポートに書く表記で入ります。打つ必要はありません。\n同じご家庭のごきょうだいは、一緒に選べます。乳児用・幼児用の様式は、お子様に合わせて自動で切り替わります。</div>';
     h += fld('訪問日', 'date', 'date');
-    h += '<div class="f"><div class="lab">保育時間（ご予約の時刻）</div><div class="row2"><input type="time" data-p="start" aria-label="開始" value="'+esc(d.start)+'"><input type="time" data-p="end" aria-label="終了" value="'+esc(d.end)+'"></div><div class="note">ご予約の時刻を入れます。請求と勤務の記録は、この時刻をもとにします。実際にお引き渡しした時刻は、1の「お引き渡し時の様子」に書きます。</div></div>';
+    h += '<div class="f"><div class="lab">保育時間（ご予約の時刻）</div><div class="row2"><input type="time" data-p="start" aria-label="開始" value="'+esc(d.start)+'"><input type="time" data-p="end" aria-label="終了" value="'+esc(d.end)+'"></div><div class="note">ご予約の時刻を入れます。請求と勤務の記録は、この時刻をもとにします。実際にお引き渡しした時刻は、1の「お引き渡し時の様子」に書きます。延長した日は、本部へ報告のうえ、延長したあとの終了時刻を入れます。</div></div>';
     if (d.start2 || d.end2 || S.slot2) h += '<div class="f"><div class="lab">2つ目の時間帯（同じ日にもう一度お預かりした日）</div><div class="row2"><input type="time" data-p="start2" aria-label="2つ目の開始" value="'+esc(d.start2 || '')+'"><input type="time" data-p="end2" aria-label="2つ目の終了" value="'+esc(d.end2 || '')+'"></div><div class="note">いったん帰らずに近くで待ち、交通費が1回分の日に使います。レポートは1つにまとめ、勤務の時間は2つの時間帯の分が記録されます。いったん帰って出直した日（交通費が2回分の日）は、ここは使わず、訪問ごとにレポートを1つずつ出してください。</div><div class="row2">'+btn('2つ目の時間帯を消す', 'slot2del', false)+'</div></div>';
     else h += '<div class="row2">'+btn('＋ 同じ日の2つ目の時間帯を足す', 'slot2add', false)+'</div>';
     h += '<div id="kyukei">'+kyukeiHtml()+'</div>';
