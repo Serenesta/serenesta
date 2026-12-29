@@ -68,6 +68,7 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid #9CC3D8;outlin
 .flag u{text-decoration-color:#B45F06;text-decoration-thickness:2px;text-underline-offset:4px}
 .flag:empty{display:none}
 .nc{border:1.5px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}
+#nc{scroll-margin-top:125px}
 .nc.w{border-color:var(--warnbd);background:var(--warnbg)}
 .nc .l{display:flex;gap:6px;align-items:center}
 .nc input,.nc select{min-height:40px;padding:4px 6px;font-size:16px}
@@ -90,7 +91,7 @@ a.btn{text-decoration:none}
 <script>
 (function(){
 'use strict';
-var VER = '12/30-1';
+var VER = '12/30-2';
 var HQ = false, HQV = {}, hqAct = null, hqStart = null, hqTehonConfirm = null, V2 = {};
 var API = window.SR_API || 'https://script.google.com/macros/s/AKfycbz_yQ2DOHFaxs_zfRAbpHLB5tP5gRtVBKsN1tZ-X4-Dfc11mMTCqlC3S4UK5RCEN78MNw/exec';
 var KEY = new URLSearchParams(location.search).get('k') || '';
