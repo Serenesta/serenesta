@@ -67,6 +67,14 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid #9CC3D8;outlin
 .flag b{color:var(--warnink);display:block}
 .flag u{text-decoration-color:#B45F06;text-decoration-thickness:2px;text-underline-offset:4px}
 .flag:empty{display:none}
+.nc{border:1.5px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}
+#nc{scroll-margin-top:125px}
+.nc.w{border-color:var(--warnbd);background:var(--warnbg)}
+.nc .l{display:flex;gap:6px;align-items:center}
+.nc input,.nc select{min-height:40px;padding:4px 6px;font-size:16px}
+.nc .l input[type=time]{width:100px;flex-shrink:0}.nc .l select{flex:1 1 0;min-width:0}
+.nc .l input[type=text]{flex:1 1 0;min-width:0}
+.nc button{font:inherit;font-size:12px;font-weight:700;color:var(--sub);background:#E6ECF0;border:0;border-radius:999px;padding:8px 11px;min-height:36px;white-space:nowrap;flex-shrink:0;cursor:pointer}
 .tag{font-size:11px;font-weight:700;color:var(--sub);background:#E6ECF0;padding:3px 8px;border-radius:999px;white-space:nowrap;align-self:center}
 .sumt{font-size:14px;white-space:pre-line;word-break:break-word}
 .pill.w{color:var(--warnink);background:var(--warnbg)}
@@ -83,7 +91,7 @@ a.btn{text-decoration:none}
 <script>
 (function(){
 'use strict';
-var VER = '12/29-1';
+var VER = '12/30-2';
 var HQ = false, HQV = {}, hqAct = null, hqStart = null, hqTehonConfirm = null, V2 = {};
 var API = window.SR_API || 'https://script.google.com/macros/s/AKfycbwl73GZ89Jo95zOnpz92mBNdewy5b4XCdo5XvUT1Y3BaAFfZNmRfErX07KiodVmE5KvPw/exec';
 var KEY = new URLSearchParams(location.search).get('k') || '';
@@ -247,7 +255,7 @@ function vHome(){
       var P = S.pdf && S.pdf.id === r.id ? S.pdf : null, x = '';
       if (P) { x = '<a class="btn p" href="'+P.url+'" target="_blank" rel="noopener">PDFを開く</a>'; }
       else x = btn(S.pdfBusy === r.id ? '用意しています…' : 'PDFを用意する', 'pdf:'+r.id, false, S.pdfBusy === r.id);
-      h += '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>'+esc(dateJ(r.date))+'　'+esc(r.children)+'</b><span class="pill">承認済み・PDFあり</span></div><div class="note">'+esc(r.no)+'　'+(S.sitter && S.sitter.kind === '業務委託' ? '本部の確認が済みました。保護者様へのお知らせは本部が行います。' : '本部の確認が済みました。PDFは共有フォルダに入っています。シッター公式アカウントから、保護者様へお知らせの文をお送りください（PDFは添付しません）。')+'\n'+esc(r.pdfName)+'</div><div class="row2">'+x+'</div></div>';
+      h += '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>'+esc(dateJ(r.date))+'　'+esc(r.children)+'</b><span class="pill">承認済み・PDFあり</span></div><div class="note">'+esc(r.no)+'　本部の確認が済みました。PDFは共有フォルダに入っています。保護者様へのお知らせは、本部が行います。\n'+esc(r.pdfName)+'</div><div class="row2">'+x+'</div></div>';
       return;
     }
     if (r.state === '書き直しのお願い') {
@@ -267,11 +275,44 @@ function ordIds(ids){ var pos = {}; (S.children || []).forEach(function(c, i){ p
 function ensureKid(id){ var d = S.d; if (!d.kids[id]) d.kids[id] = { rec: [], kenko: '', hiki: '', injury: { on: false, time: '', jokyo: '', bui: '', taio: '', sonogo: '' }, katsudo: [], yousu: [{ id: uid(), text: '' }], shiten: '', koremade: '', jikai: '' }; }
 function hours(){ var d = S.d; if (!d.start || !d.end) return null; var a = d.start.split(':'), b = d.end.split(':'), m = (+b[0]*60 + +b[1]) - (+a[0]*60 + +a[1]); if (m <= 0) m += 1440; if (d.start2 && d.end2) { var a2 = d.start2.split(':'), b2 = d.end2.split(':'), m2 = (+b2[0]*60 + +b2[1]) - (+a2[0]*60 + +a2[1]); if (m2 > m) m = m2; } return m / 60; }
 function timeText(d){ var z = function(v){ return String(v || '').replace(/^0/, ''); }; return z(d.start) + '〜' + z(d.end) + (d.start2 && d.end2 ? '、' + z(d.start2) + '〜' + z(d.end2) : ''); }
+/* ---------- 睡眠チェック表（睡眠の記録ごとに付ける。1回ごとの確認は rows：t 時刻・p 姿勢・b 顔色と呼吸・n 備考） ---------- */
+var NCP = ['↑ 仰向け', '→ 横向き', '↓ うつ伏せ', '↓→↑ 直した'], NCB = ['✔ 異常なし', '！ 要注意'];
+function ncRows(r){ return ((r.chk && r.chk.rows) || []).filter(function(x){ return x.t; }).slice().sort(function(a, b){ return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; }); }
+function ncMin(t){ var a = String(t || '').split(':'); return +a[0] * 60 + +a[1]; }
+function ncAdd(t, m){ var x = ncMin(t) + m; return pad(Math.floor(x / 60) % 24) + ':' + pad(x % 60); }
+// 確認の間が、決めた間隔より2分を超えて空いている所（眠った時刻から起きた時刻まで）
+function ncGaps(r){
+  var iv = r.chk && +r.chk.iv, L = ncRows(r).map(function(x){ return x.t; }), out = []; if (!iv || !L.length) return out;
+  if (r.time) L.unshift(r.time); if (r.end && !r.z) L.push(r.end);
+  for (var i = 1; i < L.length; i++) if (ncMin(L[i]) - ncMin(L[i - 1]) > iv + 2) out.push(L[i - 1] + '〜' + L[i] + '（' + (ncMin(L[i]) - ncMin(L[i - 1])) + '分）');
+  return out;
+}
+function ncBad(r){ return !r.flag && (!ncRows(r).length || !(r.chk && r.chk.iv)); }
+function ncText(r){ return r.time + '〜' + (r.z ? 'お引き渡しまで' : (r.end || '')) + '　' + r.chk.iv + '分ごと・' + ncRows(r).length + '回\n' + ncRows(r).map(function(x){ return x.t + '　' + NCP[+x.p] + '　' + NCB[+x.b] + (x.n ? '　' + x.n : ''); }).join('\n'); }
+function ncHtml(kp, K){
+  var i = K.rec.map(function(x){ return x.id; }).indexOf(S.nc), r = K.rec[i]; if (!r) return '';
+  var c = r.chk, p = kp + '.rec.' + i, L = c.rows.map(function(x, j){ return { x: x, j: j }; }).sort(function(a, b){ return a.x.t < b.x.t ? -1 : a.x.t > b.x.t ? 1 : a.j - b.j; });
+  var last = L.length ? L[L.length - 1].x.t : '', next = last && c.iv ? ncAdd(last, +c.iv) : (last ? '' : r.time), g = ncGaps(r);
+  var h = '<div class="card pri" id="nc"><div><b>睡眠チェック表</b>　' + esc(r.time) + 'からの睡眠</div>';
+  h += '<div class="note" style="margin-top:0">書いたものは、1回ごとに保存されます。途中で閉じても、続きから書けます。\n実際に確かめた時刻だけを足してください。確かめていない時刻は足しません。</div>';
+  h += '<div class="lab">確認の間隔</div>' + chips(['5分（0歳）', '10分（1〜2歳）', '15分（3歳以上）'], function(x){ return parseInt(x, 10) === +c.iv; }, 'nciv');
+  h += '<div class="row2"><div class="f"><label class="lab" for="nc_t">室温（℃・あれば）</label><input id="nc_t" type="number" inputmode="decimal" step="0.1" data-p="' + p + '.chk.temp" value="' + esc(c.temp) + '"></div><div class="f"><label class="lab" for="nc_h">湿度（％・あれば）</label><input id="nc_h" type="number" inputmode="numeric" data-p="' + p + '.chk.hum" value="' + esc(c.hum) + '"></div></div>';
+  L.forEach(function(o){
+    var x = o.x, q = p + '.chk.rows.' + o.j, w = +x.p === 2 || +x.b === 1;
+    function sel(k, A, lab){ return '<select aria-label="' + lab + '" data-p="' + q + '.' + k + '" data-nc="1">' + A.map(function(t, n){ return '<option value="' + n + '"' + (+x[k] === n ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>'; }
+    h += '<div class="nc' + (w ? ' w' : '') + '"><div class="l"><input type="time" aria-label="確かめた時刻" data-p="' + q + '.t" value="' + esc(x.t) + '">' + sel('p', NCP, '姿勢') + '<button data-a="ncdel:' + o.j + '">消す</button></div><div class="l">' + sel('b', NCB, '顔色・呼吸') + '<input type="text" aria-label="備考" data-p="' + q + '.n" value="' + esc(x.n) + '" placeholder="備考（あれば）"></div>' + (+x.p === 2 ? '<div class="note" style="margin-top:0">うつ伏せに気づいたら、すぐ仰向けに戻し、「↓→↑ 直した」を選びます。</div>' : '') + '</div>';
+  });
+  h += '<div class="row2">' + btn('今、確かめた', 'ncnow', true) + (next ? btn('＋ ' + next + 'を足す', 'ncadd:' + next, false) : '') + '</div>';
+  if (g.length) h += '<div class="notice warn"><b>確認の間が空いている所があります</b>' + esc(g.join('\n')) + '\n確かめていた時刻が抜けていれば、足してください。確かめていなければ、そのままにします。</div>';
+  h += '<div class="notice warn"><b>呼吸が弱い・止まっている、顔色が青白いとき</b>記録より対応を優先します。声をかけ、反応と呼吸を確かめ、なければ直ちに119番通報と胸骨圧迫を行い、保護者様・本部へ連絡してください。</div>';
+  h += '<div class="lab">起きたら入れます</div>' + (r.z ? '' : '<input type="time" aria-label="起きた時刻" data-p="' + p + '.end" value="' + esc(r.end || '') + '">') + chips(['お引き渡しまで眠っていました'], function(){ return r.z; }, 'ncz');
+  return h + '<div class="row2">' + btn('睡眠チェック表を閉じる', 'ncclose', false) + '</div></div>';
+}
 function recText(r){
   var x = r.type;
   if (r.type === 'おむつ替え') { x += '　' + (r.a === '便あり' ? ((r.b || '便') + (r.c ? '・量は' + r.c : '')) : (r.a || '')); if (r.flag) x += '／便座に座りました'; }
   else if (r.type === 'トイレ') { x += '　' + (r.a === '排便' ? '排便（' + (r.b || '') + (r.c ? '・量は' + r.c : '') + '）' : (r.a || '')); }
-  else if (r.type === '睡眠') { x += '　' + r.time + '〜' + (r.z ? 'お引き渡しまで' : (r.end || '')); if (r.flag) x += '／睡眠チェック：本部保管済み'; }
+  else if (r.type === '睡眠') { x += '　' + r.time + '〜' + (r.z ? 'お引き渡しまで' : (r.end || '')); var nn = ncRows(r).length; if (nn) x += '／睡眠チェック' + nn + '回'; else if (r.flag) x += '／睡眠チェック：本部保管済み'; }
   else if (r.type === '検温') { x += '　' + (r.a ? r.a + '℃' : ''); }
   if (r.memo) x += (r.type === '睡眠' || r.type === '検温' || r.type === 'おむつ替え' || r.type === 'トイレ' ? '\n' : '　') + r.memo;
   return x;
@@ -542,7 +583,7 @@ function runImport(text){
     ok.push(c.name + '：1の記録 ' + K.rec.length + '件／2 活動の記録 ' + K.katsudo.length + '行／3 の場面 ' + P.yousu.length + 'つ');
     var noT = K.rec.filter(function(r){ return !r.time; }).length, sl = K.rec.filter(function(r){ return r.type === '睡眠'; }).length;
     if (noT) todo.push(c.name + '：時刻のない記録が' + noT + '件あります。1の欄の記録の「直す」から、時刻を入れてください。');
-    if (sl) todo.push(c.name + '：睡眠の記録が' + sl + '件あります。1の欄の記録の「直す」から、睡眠チェックを選んでください。');
+    if (sl) todo.push(c.name + '：睡眠の記録が' + sl + '件あります。1の欄の記録の「チェック表」から、睡眠チェック表を入れてください。');
   });
   d.ren.hoikuen = R.ren.hoikuen.join('\n'); d.ren.sonota = R.ren.sonota.join('\n');
   if (R.ren.md && d.date) { var p = d.date.split('-'), y = +p[0]; if (R.ren.md[0] * 100 + R.ren.md[1] < (+p[1]) * 100 + (+p[2])) y++; d.ren.yd = y + '-' + pad(R.ren.md[0]) + '-' + pad(R.ren.md[1]); d.ren.ys = R.ren.ys; d.ren.ye = R.ren.ye; }
@@ -605,10 +646,10 @@ function vEdit(){
     if (!S.tehonMode) h += memoCard(C);
     h += '<div class="lab">押して1件ずつ足す（メモがない日に。時刻は今の時刻が入り、直せます）</div>';
     h += chips(TYPES[C.form], function(x){ return S.rf && S.rf.type === x; }, 'rtype');
-    h += '<div class="note">'+esc(C.name)+'は'+esc(C.form)+'の様式です。\n睡眠チェックは、乳児用・幼児用のどちらでも、睡眠が「あり」の日に選びます。眠っている間の安全を確かめた記録を、必ず残すためです。</div>';
-    if (S.rf) h += recForm();
+    h += '<div class="note">'+esc(C.name)+'は'+esc(C.form)+'の様式です。\n睡眠の記録には、乳児用・幼児用のどちらでも、睡眠チェック表を付けます。眠っている間の安全を確かめた記録を、必ず残すためです。</div>';
+    if (S.rf) h += recForm(); else if (S.nc) h += ncHtml(kp, K);
     var recs = K.rec.slice().sort(function(a,b){ return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; });
-    h += '<div class="card"><div class="lab">'+esc(C.name)+'の記録</div>'+(recs.length ? recs.map(function(r){ return '<div class="rec"><div class="t">'+(r.time ? esc(r.time) : '<span style="color:var(--warnink);font-size:11px">時刻なし</span>')+'</div><div class="x">'+esc(recText(r))+'</div><div style="display:flex;flex-direction:column;gap:6px"><button data-a="redit:'+r.id+'">直す</button><button data-a="rdel:'+r.id+'">消す</button></div></div>'; }).join('') : '<div class="note">まだ記録はありません。</div>')+'</div>';
+    h += '<div class="card"><div class="lab">'+esc(C.name)+'の記録</div>'+(recs.length ? recs.map(function(r){ return '<div class="rec"><div class="t">'+(r.time ? esc(r.time) : '<span style="color:var(--warnink);font-size:11px">時刻なし</span>')+'</div><div class="x">'+esc(recText(r))+'</div><div style="display:flex;flex-direction:column;gap:6px">'+(r.type === '睡眠' ? '<button data-a="ncopen:'+r.id+'"'+(ncBad(r) ? ' style="background:var(--pri);color:#fff"' : '')+'>チェック表</button>' : '')+'<button data-a="redit:'+r.id+'">直す</button><button data-a="rdel:'+r.id+'">消す</button></div></div>'; }).join('') : '<div class="note">まだ記録はありません。</div>')+'</div>';
     h += area('健康状態・機嫌', kp+'.kenko', '「元気でした」だけにせず、見られた様子を書きます。原因の決めつけはしません。');
     h += '<div class="card"><div class="lab">お怪我のご報告</div>'+chips(['なし','あり'], function(x){ return (K.injury.on ? 'あり' : 'なし') === x; }, 'injury');
     if (K.injury.on) h += '<div class="note">発生時刻・状況・部位と程度・処置・その後のご様子を、事実で書きます。保護者様が、ご帰宅後に様子を見るときの手がかりにするためです。</div>'+fld('発生時刻', kp+'.injury.time', 'time')+area('状況', kp+'.injury.jokyo', null, null, 2)+area('部位・程度', kp+'.injury.bui', null, null, 2)+area('その場の対応', kp+'.injury.taio', null, null, 2)+area('その後の様子', kp+'.injury.sonogo', null, null, 2);
@@ -692,7 +733,8 @@ function validate(){
     var K = d.kids[id], n = d.children.length > 1 ? child(id).name + '　' : '';
     if (!t(K.kenko)) e.push(n + '1 健康と生活：健康状態・機嫌');
     if (K.rec.some(function(r){ return !r.time; })) e.push(n + '1 健康と生活：時刻のない記録があります（記録の「直す」から、時刻を入れてください）');
-    if (K.rec.some(function(r){ return r.type === '睡眠' && !r.flag; })) e.push(n + '1 健康と生活：睡眠の記録があります。睡眠チェックを選んでください（睡眠の記録の「直す」から）');
+    if (K.rec.some(function(r){ return r.type === '睡眠' && ncBad(r); })) e.push(n + '1 健康と生活：睡眠チェック表（睡眠の記録の「チェック表」から、確認の間隔と、確かめた時刻を入れてください）');
+    if (K.rec.some(function(r){ return r.type === '睡眠' && !r.end && !r.z; })) e.push(n + '1 健康と生活：睡眠の起きた時刻（お引き渡しのときも眠っていた日は「お引き渡しまで眠っていました」を押してください）');
     if (K.injury.on && !(t(K.injury.time) && t(K.injury.jokyo) && t(K.injury.bui) && t(K.injury.taio) && t(K.injury.sonogo))) e.push(n + '1 健康と生活：お怪我のご報告の5つの欄');
     if (!t(K.hiki)) e.push(n + '1 健康と生活：お引き渡し時の様子');
     syncAuto(K);
@@ -725,7 +767,7 @@ function confirmHtml(view){
     var K = d.kids[id], C = child(id), x;
     x = K.rec.slice().sort(function(a,b){ return a.time < b.time ? -1 : 1; }).map(function(r){ return r.time.replace(/^0/, '') + ' ' + recText(r); }).join('\n');
     x += (x ? '\n' : '') + '健康状態・機嫌：' + K.kenko + (K.injury.on ? '\nお怪我：' + K.injury.time + ' ' + K.injury.jokyo + '／' + K.injury.bui + '／' + K.injury.taio + '／' + K.injury.sonogo : '') + '\nお引き渡し：' + K.hiki;
-    h += '<div class="card"><div><b>' + esc(C.name) + '</b></div><div class="lab">1 健康と生活</div><div class="sumt">' + esc(x) + '</div><div class="lab">2 活動の記録</div><div class="sumt">' + esc(K.katsudo.filter(function(l){ return String(l.text).trim(); }).map(function(l){ return '・' + (l.time ? l.time.replace(/^0/, '') + ' ' : '') + l.text; }).join('\n')) + '</div><div class="lab">3 お子様のご様子</div><div class="sumt">' + esc(K.yousu.filter(function(y){ return String(y.text).trim(); }).map(function(y){ return '・' + y.text; }).join('\n')) + '</div><div class="lab">4 成長の記録と次の関わり</div><div class="sumt">' + esc((K.shiten || String(K.koremade).trim() || String(K.jikai).trim()) ? '視点：' + K.shiten + '\nこれまでの姿：' + K.koremade + '\n次回の関わり：' + K.jikai : '（記入なし）') + '</div></div>';
+    h += '<div class="card"><div><b>' + esc(C.name) + '</b></div><div class="lab">1 健康と生活</div><div class="sumt">' + esc(x) + '</div>' + (S.tehonMode || S.noHon ? '' : K.rec.filter(function(r){ return r.type === '睡眠' && ncRows(r).length; }).sort(function(a, b){ return a.time < b.time ? -1 : 1; }).map(function(r){ var g = ncGaps(r); return '<div class="lab">睡眠チェック表（PDFを別に作ります）</div><div class="sumt">' + esc(ncText(r)) + '</div>' + (g.length ? '<div class="flag"><b>確認の間が空いている所</b>' + esc(g.join('、')) + '</div>' : ''); }).join('')) + '<div class="lab">2 活動の記録</div><div class="sumt">' + esc(K.katsudo.filter(function(l){ return String(l.text).trim(); }).map(function(l){ return '・' + (l.time ? l.time.replace(/^0/, '') + ' ' : '') + l.text; }).join('\n')) + '</div><div class="lab">3 お子様のご様子</div><div class="sumt">' + esc(K.yousu.filter(function(y){ return String(y.text).trim(); }).map(function(y){ return '・' + y.text; }).join('\n')) + '</div><div class="lab">4 成長の記録と次の関わり</div><div class="sumt">' + esc((K.shiten || String(K.koremade).trim() || String(K.jikai).trim()) ? '視点：' + K.shiten + '\nこれまでの姿：' + K.koremade + '\n次回の関わり：' + K.jikai : '（記入なし）') + '</div></div>';
   });
   var r = d.ren, L = [];
   if (String(r.hoikuen).trim()) L.push('保育園から：' + r.hoikuen);
@@ -758,7 +800,7 @@ function recForm(){
     if (r.a === '排便') h += '<div class="lab">便の状態</div>'+chips(['軟便','普通便','硬い便'], function(x){ return r.b === x; }, 'rb')+'<div class="lab">量</div>'+chips(['少なめ','中くらい','多め'], function(x){ return r.c === x; }, 'rc');
   } else if (r.type === '睡眠') {
     h += chips(['お引き渡しまで眠っていました'], function(){ return r.z; }, 'rz')+'<div class="note">お引き渡しのときも眠っていた日に押します。起きた時刻を入れなくてよくなり、「起床」の行も出ません。</div>';
-    h += '<div class="lab">睡眠チェック</div>'+chips(['睡眠チェック表を本部へ送りました（本部保管済み）'], function(){ return r.flag; }, 'rflag');
+    h += '<div class="note">「'+(r.id ? '直した内容にする' : 'この記録を足す')+'」を押すと、続けて睡眠チェック表が開きます。まだ眠っているときは、起きた時刻は空のままで足せます。</div>';
   }
   var lab = r.type === '睡眠' ? 'どこで・どう眠ったか' : (PH[r.type] ? '内容と量' : 'ひとこと（あれば）');
   h += '<div class="f"><label class="lab" for="rf_memo">'+lab+'</label><textarea id="rf_memo" rows="2" data-r="memo" placeholder="'+esc(PH[r.type] || (r.type === '睡眠' ? '（例）抱っこ紐で入眠' : ''))+'">'+esc(r.memo || '')+'</textarea></div>';
@@ -928,7 +970,7 @@ function act(a, v, el){
       S.step = 5; render();
     }).catch(function(){ S.busy = false; S.errs = ['電波がつながらず、提出できませんでした。入力した内容は残っています。つながってから、もう一度「本部へ提出する」を押してください']; S.step = 5; render(); });
   }
-  if (a === 'kid') { S.kid = v; S.rf = null; S.keep = true; return render(); }
+  if (a === 'kid') { S.kid = v; S.rf = null; S.nc = null; S.keep = true; return render(); }
   S.keep = true;
   if (a === 'pick') { var i = d.children.indexOf(v); if (i >= 0) d.children.splice(i, 1); else { d.children.push(v); ensureKid(v); } d.children = ordIds(d.children); S.kid = d.children[0] || null; dirty(); return render(); }
   if (a === 'kyukei') { d.hon.kyukeiNG = !d.hon.kyukeiNG; dirty(); return render(); }
@@ -941,9 +983,16 @@ function act(a, v, el){
   if (a === 'rflag') { S.rf.flag = !S.rf.flag; return render(); }
   if (a === 'rz') { S.rf.z = !S.rf.z; if (S.rf.z) S.rf.end = ''; return render(); }
   if (a === 'rcancel') { S.rf = null; return render(); }
-  if (a === 'rsave') { var r = S.rf; if (!r.time) return alertBox('時刻を入れてください。'); if (r.id) { K.rec = K.rec.map(function(x){ return x.id === r.id ? r : x; }); } else { r.id = uid(); K.rec.push(r); } S.rf = null; dirty(); return render(); }
+  if (a === 'rsave') { var r = S.rf; if (!r.time) return alertBox('時刻を入れてください。'); if (r.id) { K.rec = K.rec.map(function(x){ return x.id === r.id ? r : x; }); } else { r.id = uid(); K.rec.push(r); } S.rf = null; dirty(); if (r.type === '睡眠') return ncOpen(K, r.id); return render(); }
   if ((m = /^redit:(.+)$/.exec(a))) { S.rf = JSON.parse(JSON.stringify(K.rec.filter(function(x){ return x.id === m[1]; })[0])); render(); var f2 = $('rf'); if (f2) f2.scrollIntoView({ block: 'center' }); return; }
-  if ((m = /^rdel:(.+)$/.exec(a))) { K.rec = K.rec.filter(function(x){ return x.id !== m[1]; }); dirty(); return render(); }
+  if ((m = /^ncopen:(.+)$/.exec(a))) return ncOpen(K, m[1]);
+  if (a === 'ncclose') { S.nc = null; return render(); }
+  var NR = S.nc && K && K.rec.filter(function(x){ return x.id === S.nc; })[0];
+  if (a === 'nciv' && NR) { NR.chk.iv = String(parseInt(v, 10)); dirty(); return render(); }
+  if (a === 'ncz' && NR) { NR.z = !NR.z; if (NR.z) NR.end = ''; dirty(); return render(); }
+  if ((a === 'ncnow' || /^ncadd:/.test(a)) && NR) { NR.chk.rows.push({ t: a === 'ncnow' ? nowHM() : a.slice(6), p: 0, b: 0, n: '' }); dirty(); return render(); }
+  if ((m = /^ncdel:(\d+)$/.exec(a)) && NR) { NR.chk.rows.splice(+m[1], 1); dirty(); return render(); }
+  if ((m = /^rdel:(.+)$/.exec(a))) { if (S.nc === m[1]) S.nc = null; K.rec = K.rec.filter(function(x){ return x.id !== m[1]; }); dirty(); return render(); }
   if (a === 'injury') { K.injury.on = v === 'あり'; dirty(); return render(); }
   if (a === 'kadd') { K.katsudo.push({ id: uid(), time: '', text: '' }); dirty(); return render(); }
   if ((m = /^kins:(.+)$/.exec(a))) { var ki = K.katsudo.map(function(x){ return x.id; }).indexOf(m[1]); K.katsudo.splice(ki + 1, 0, { id: uid(), time: '', text: '' }); dirty(); return render(); }
@@ -958,6 +1007,11 @@ function act(a, v, el){
   if (a === 'daitai') { d.hon.daitai = v; dirty(); return render(); }
   if (a === 'photo') { d.hon.photo = d.hon.photo === v ? '' : v; dirty(); return render(); }
 }
+function ncOpen(K, id){
+  var r = K.rec.filter(function(x){ return x.id === id; })[0], b = null; if (!r) return render();
+  if (!r.chk) { K.rec.forEach(function(x){ if (x.chk) b = x.chk; }); r.chk = { iv: b ? b.iv : '', temp: b ? b.temp : '', hum: b ? b.hum : '', rows: [] }; }
+  S.rf = null; S.nc = id; render(); var e = $('nc'); if (e) e.scrollIntoView({ block: 'start' });
+}
 function alertBox(t){ var e = document.createElement('div'); e.className = 'notice warn'; e.setAttribute('role', 'alert'); e.innerHTML = '<b>'+esc(t)+'</b>'; var mn = $('mn'); mn.insertBefore(e, mn.firstChild); window.scrollTo(0, 0); setTimeout(function(){ e.remove(); }, 6000); }
 document.addEventListener('click', function(ev){ var el = ev.target.closest('[data-a]'); if (!el || el.disabled) return; act(el.dataset.a, el.dataset.v, el); });
 document.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' && ev.target.id === 'pin') act('login'); });
@@ -969,6 +1023,7 @@ document.addEventListener('input', function(ev){
   if (el.dataset.m && S.memo && S.memo.items) { var mm = el.dataset.m.split('.'), it = S.memo.items[+mm[0]]; it[mm[1]] = el.value; if (mm[1] !== 'text') { if (mm[1] === 'type') it.guess = false; if (mm[1] === 'kid') { var f5 = child(it.kid).form; if (it.type && it.type !== KATSU && it.type !== '入れない' && TYPES[f5].indexOf(it.type) < 0) it.type = XTYPE[it.type] || ''; } S.keep = true; render(); } return; }
   if (!el.dataset.p || !S.d) return;
   setP(S.d, el.dataset.p, el.value); dirty();
+  if (el.dataset.nc) { S.keep = true; return render(); }
   var km = /^(kids\.[^.]+\.katsudo\.\d+)\.text$/.exec(el.dataset.p); if (km) { var ln = getP(S.d, km[1]); if (ln && ln.auto) ln.edited = true; }
   var fb = document.querySelector('.flag[data-f="' + el.dataset.p + '"]'); if (fb) fb.innerHTML = flagHtml(el.value);
   if (/^(start|end)2?$/.test(el.dataset.p)) { var k = $('kyukei'); if (k) k.innerHTML = kyukeiHtml(); }
