@@ -83,7 +83,7 @@ a.btn{text-decoration:none}
 <script>
 (function(){
 'use strict';
-var VER = '12/28-3';
+var VER = '12/29-1';
 var HQ = false, HQV = {}, hqAct = null, hqStart = null, hqTehonConfirm = null, V2 = {};
 var API = window.SR_API || 'https://script.google.com/macros/s/AKfycbwl73GZ89Jo95zOnpz92mBNdewy5b4XCdo5XvUT1Y3BaAFfZNmRfErX07KiodVmE5KvPw/exec';
 var KEY = new URLSearchParams(location.search).get('k') || '';
@@ -271,7 +271,7 @@ function recText(r){
   var x = r.type;
   if (r.type === 'おむつ替え') { x += '　' + (r.a === '便あり' ? ((r.b || '便') + (r.c ? '・量は' + r.c : '')) : (r.a || '')); if (r.flag) x += '／便座に座りました'; }
   else if (r.type === 'トイレ') { x += '　' + (r.a === '排便' ? '排便（' + (r.b || '') + (r.c ? '・量は' + r.c : '') + '）' : (r.a || '')); }
-  else if (r.type === '睡眠') { x += '　' + r.time + '〜' + (r.end || ''); if (r.flag) x += '／睡眠チェック：本部保管済み'; }
+  else if (r.type === '睡眠') { x += '　' + r.time + '〜' + (r.z ? 'お引き渡しまで' : (r.end || '')); if (r.flag) x += '／睡眠チェック：本部保管済み'; }
   else if (r.type === '検温') { x += '　' + (r.a ? r.a + '℃' : ''); }
   if (r.memo) x += (r.type === '睡眠' || r.type === '検温' || r.type === 'おむつ替え' || r.type === 'トイレ' ? '\n' : '　') + r.memo;
   return x;
@@ -748,7 +748,7 @@ function kyukeiHtml(){
 function yoyakuText(){ var r = S.d.ren; if (!r.yd || !r.ys || !r.ye) return '日付と時刻を選ぶと、ここに文が出ます。曜日は自動で入ります。'; var p = r.yd.split('-'), dt = new Date(+p[0], +p[1]-1, +p[2]); return '次回は'+(+p[1])+'/'+(+p[2])+'（'+WD[dt.getDay()]+'）'+r.ys.replace(/^0/, '')+'-'+r.ye.replace(/^0/, '')+'で承っております。よろしくお願いいたします。'; }
 function recForm(){
   var r = S.rf, h = '<div class="card pri" id="rf"><div><b>'+esc(r.type)+(r.id ? 'を直す' : 'を足す')+'</b></div>';
-  h += '<div class="row2"><div class="f"><label class="lab" for="rf_time">'+(r.type === '睡眠' ? '眠った時刻' : '時刻')+'</label><input id="rf_time" type="time" data-r="time" value="'+esc(r.time)+'"></div>'+(r.type === '睡眠' ? '<div class="f"><label class="lab" for="rf_end">起きた時刻</label><input id="rf_end" type="time" data-r="end" value="'+esc(r.end || '')+'"></div>' : '')+(r.type === '検温' ? '<div class="f"><label class="lab" for="rf_a">体温（℃）</label><input id="rf_a" type="number" inputmode="decimal" step="0.1" data-r="a" value="'+esc(r.a || '')+'"></div>' : '')+'</div>';
+  h += '<div class="row2"><div class="f"><label class="lab" for="rf_time">'+(r.type === '睡眠' ? '眠った時刻' : '時刻')+'</label><input id="rf_time" type="time" data-r="time" value="'+esc(r.time)+'"></div>'+(r.type === '睡眠' && !r.z ? '<div class="f"><label class="lab" for="rf_end">起きた時刻</label><input id="rf_end" type="time" data-r="end" value="'+esc(r.end || '')+'"></div>' : '')+(r.type === '検温' ? '<div class="f"><label class="lab" for="rf_a">体温（℃）</label><input id="rf_a" type="number" inputmode="decimal" step="0.1" data-r="a" value="'+esc(r.a || '')+'"></div>' : '')+'</div>';
   if (r.type === 'おむつ替え') {
     h += chips(['尿のみ','便あり'], function(x){ return r.a === x; }, 'ra');
     if (r.a === '便あり') h += '<div class="lab">便の状態</div>'+chips(['軟便','普通便','硬い便'], function(x){ return r.b === x; }, 'rb')+'<div class="lab">量</div>'+chips(['少なめ','中くらい','多め'], function(x){ return r.c === x; }, 'rc');
@@ -757,6 +757,7 @@ function recForm(){
     h += chips(['排尿','排便','出なかった'], function(x){ return r.a === x; }, 'ra');
     if (r.a === '排便') h += '<div class="lab">便の状態</div>'+chips(['軟便','普通便','硬い便'], function(x){ return r.b === x; }, 'rb')+'<div class="lab">量</div>'+chips(['少なめ','中くらい','多め'], function(x){ return r.c === x; }, 'rc');
   } else if (r.type === '睡眠') {
+    h += chips(['お引き渡しまで眠っていました'], function(){ return r.z; }, 'rz')+'<div class="note">お引き渡しのときも眠っていた日に押します。起きた時刻を入れなくてよくなり、「起床」の行も出ません。</div>';
     h += '<div class="lab">睡眠チェック</div>'+chips(['睡眠チェック表を本部へ送りました（本部保管済み）'], function(){ return r.flag; }, 'rflag');
   }
   var lab = r.type === '睡眠' ? 'どこで・どう眠ったか' : (PH[r.type] ? '内容と量' : 'ひとこと（あれば）');
@@ -938,6 +939,7 @@ function act(a, v, el){
   if (a === 'rb') { S.rf.b = v; return render(); }
   if (a === 'rc') { S.rf.c = v; return render(); }
   if (a === 'rflag') { S.rf.flag = !S.rf.flag; return render(); }
+  if (a === 'rz') { S.rf.z = !S.rf.z; if (S.rf.z) S.rf.end = ''; return render(); }
   if (a === 'rcancel') { S.rf = null; return render(); }
   if (a === 'rsave') { var r = S.rf; if (!r.time) return alertBox('時刻を入れてください。'); if (r.id) { K.rec = K.rec.map(function(x){ return x.id === r.id ? r : x; }); } else { r.id = uid(); K.rec.push(r); } S.rf = null; dirty(); return render(); }
   if ((m = /^redit:(.+)$/.exec(a))) { S.rf = JSON.parse(JSON.stringify(K.rec.filter(function(x){ return x.id === m[1]; })[0])); render(); var f2 = $('rf'); if (f2) f2.scrollIntoView({ block: 'center' }); return; }
