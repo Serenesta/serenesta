@@ -245,8 +245,7 @@
         <div class="field">
           <label>入会金の区分（利用規約第7条）</label>
           <select id="m_nyukaiType">
-            <option value="110000">通常入会金 110,000円（税込）</option>
-            <option value="55000">創業期特別価格 55,000円（税込・先着3組限定／2026年内契約のみ）</option>
+            <option value="110000">入会金 110,000円（税込）</option>
           </select>
         </div>
         <div class="field">
@@ -663,7 +662,7 @@ function calcMendan(){
   if (useNyukai){
     const sel = document.getElementById("m_nyukaiType");
     nyukaiAmt = Number(sel.value);
-    nyukaiLabel = nyukaiAmt === 55000 ? "入会金（創業期特別価格）" : "入会金";
+    nyukaiLabel = "入会金";
     nyukaiDate = document.getElementById("m_nyukaiDate").value;
     if (!nyukaiDate){ err.textContent = "入会承認日を入力してください。"; err.style.display="block"; return; }
     nyukaiDue = addDays(nyukaiDate, 7);
